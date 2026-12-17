@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type FormEvent, type ReactNode } from 'react'
+import { useHoverPlay } from './hover-play'
 import { FooterNote, FooterTitle, GroupHeader, KindChips, ListFooter, LOADED_ROW, Matched, MoreRow, PlayCell, ProgressLine, SearchRow, StarCell, countOf, scopeInUse, scopeRows, scopeStateInfo, useDoublePress, useFolds, useListKeys, type ListScope, type PreviewModeProps, type ScopeChip } from './browser-list'
 import { LIBRARY_UNAVAILABLE, type AccountLibrary } from './account-library'
 import { holdDrawerFoot } from './drawer-foot'
@@ -618,6 +619,16 @@ export default function SampleBrowser({ remote = null, samples, library, factory
   // What a row's presses do, as the pane is now: a row that was not drawn again (SteadyRow) still acts on this.
   // The second press of a double press opens the effects of the row the first was on: that press makes it the brush, and the foot then opens over the last rows in sight.
   const doublePress = useDoublePress<SampleItem>((sample) => String(sample.id), (sample) => onOpenChain?.(sample), sampleRowPressed)
+  // The mouse resting on a sound's row plays it after a short wait, which a line along the row shows; a click or the mouse moving off calls it off.
+  const hoverPlay = useHoverPlay({
+    rowSelector: '[data-testid="sample-row"]',
+    enabled: enabled && mode !== 'visuals',
+    busy: (key) => key === String(playingSampleId) || key === String(readingSampleId) || [...sampleFaults.keys()].some((id) => String(id) === key),
+    onPlay: (key) => {
+      const sample = walkable.find((one) => String(one.id) === key)
+      if (sample) act.current.onPlay(sample)
+    },
+  })
   const act = useRef({ onGrab, onDragStart, onDragChange, onPickBrush, onPlay, onStop, onOpenChain, onRowMenu, prefs, began: doublePress.began })
   act.current = { onGrab, onDragStart, onDragChange, onPickBrush, onPlay, onStop, onOpenChain, onRowMenu, prefs, began: doublePress.began }
 
@@ -1008,7 +1019,7 @@ export default function SampleBrowser({ remote = null, samples, library, factory
           tab === 'made' && !remote && make && <div className="al-head__bar">{make}</div>
         )}
       </div>
-      <div ref={list} {...listKeys.props} onClickCapture={(event) => { listKeys.props.onClickCapture(); doublePress.props.onClickCapture(event) }} onDoubleClickCapture={doublePress.props.onDoubleClickCapture} aria-label={`The samples: up and down pick, Space or Shift+Return plays and stops${onLayAcross ? ', Return lays the picked one across the piece' : ''}`} className="al-list min-h-0 flex-1 overflow-y-auto bg-al-sunken" data-testid="sample-keys" data-warm-list="" {...infoProps('Samples', `The samples the search, the chips and the kinds leave. A click on the list gives it the keys: up and down pick a row as the brush, Space or Shift+Return plays and stops it${onLayAcross ? ', Return lays it across the whole piece on the first free rows, or nothing when none are free' : ''}.`)}>
+      <div ref={list} {...listKeys.props} {...hoverPlay.props} onKeyDownCapture={hoverPlay.disarm} onClickCapture={(event) => { listKeys.props.onClickCapture(); doublePress.props.onClickCapture(event) }} onDoubleClickCapture={doublePress.props.onDoubleClickCapture} aria-label={`The samples: up and down pick, Space or Shift+Return plays and stops${onLayAcross ? ', Return lays the picked one across the piece' : ''}`} className="al-list min-h-0 flex-1 overflow-y-auto bg-al-sunken" data-testid="sample-keys" data-warm-list="" {...infoProps('Samples', `The samples the search, the chips and the kinds leave. A click on the list gives it the keys: up and down pick a row as the brush, Space or Shift+Return plays and stops it${onLayAcross ? ', Return lays it across the whole piece on the first free rows, or nothing when none are free' : ''}.`)}>
         {branches ? (
           <div data-testid="sample-list" data-tree="">
             {branches.map(({ folder, open, count, reached, rows }) => {

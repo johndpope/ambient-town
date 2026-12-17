@@ -874,6 +874,26 @@
   }
 
   /*
+    Play on hover: while the mouse rests on a sound's row before it plays
+    (hover-play.ts), a thin line runs along the row's foot from the play cell
+    over the wait. A click or the mouse moving off takes it away.
+  */
+  [data-hover-arm]::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    bottom: 0;
+    left: 1.25rem;
+    right: 0;
+    height: 1px;
+    background: var(--color-al-accent);
+    opacity: 0.6;
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: al-progress var(--al-hover-delay, 450ms) linear 1 forwards;
+  }
+
+  /*
     The preview position, over the preview volume at the foot of the browser's
     pane: the waveform of the sound being heard, the part of it that has
     played tinted, and a line where the play stands. The tint and the line are
