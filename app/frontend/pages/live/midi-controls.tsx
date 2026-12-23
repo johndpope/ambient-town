@@ -529,7 +529,7 @@ export default function MidiControls({
     'MIDI input',
     infoText(
       'Which keyboard plays the instrument. All inputs listens to whatever is plugged in, now or later; one name listens to that keyboard alone; None to nothing. The choice is kept for the next visit.',
-      hidePort && 'A Push connected in its own part of this sheet is left out of this list, so its pads are not played twice.',
+      hidePort && 'A Push or nanoKONTROL Studio connected in its own part of this sheet is left out of this list, so it is not handled twice.',
     ),
   )
 

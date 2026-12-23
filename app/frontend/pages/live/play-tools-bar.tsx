@@ -76,6 +76,8 @@ export interface PlayedFrom {
   midi: boolean
   /** A Push is connected; undefined where the page has none to offer. */
   push?: boolean
+  /** A KORG nanoKONTROL Studio is connected; undefined where the page has none to offer. */
+  nanokontrol?: boolean
   /** The sheet is open. */
   open: boolean
   onSetUp: () => void
@@ -243,6 +245,20 @@ export default function PlayToolsBar({
                 )}
               >
                 Push
+              </Pill>
+            )}
+            {from.nanokontrol !== undefined && (
+              <Pill
+                on={from.nanokontrol}
+                data-testid="played-from-nanokontrol"
+                {...infoProps(
+                  'nanoKONTROL Studio',
+                  from.nanokontrol
+                    ? 'Lit: a KORG nanoKONTROL Studio is connected and controls the mixer, performance, or devices.'
+                    : 'Not lit: no nanoKONTROL Studio is connected. Set up inputs opens the sheet where one is.',
+                )}
+              >
+                nanoKONTROL
               </Pill>
             )}
             {voice && (

@@ -356,6 +356,7 @@ import StationCell, { StationMark } from './station-cell'
 import StationOffer, { StationNoteLine, SwitchedOffLine } from './station-offer'
 import { remoteDot } from './station-words'
 import { useChords } from './use-chords'
+import { useNanokontrol } from './use-nanokontrol'
 import { usePush } from './use-push'
 import { useClipTransport } from './use-clip-transport'
 import { plainStroke } from './remote-sounds'
@@ -1363,6 +1364,10 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
       loadPreset: (preset) => void factory.loadPreset(preset),
       loadChain: (chain) => void factory.loadChain(chain),
     },
+    storage: browserStorage(),
+  })
+  const nanokontrol = useNanokontrol({
+    pageRef: agent.pageRef,
     storage: browserStorage(),
   })
 
@@ -6832,6 +6837,7 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
     startPlugins: () => startPlugins,
     picks: pickPrefs(),
     push: push.connection,
+    nanokontrol: nanokontrol.connection,
     soundcloud,
     publish: agentPublish,
     keptExports,
@@ -8994,6 +9000,7 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
           surface={surface}
           midiMap={{ count: mapping.midiTable.length, on: mapping.mode === 'midi', onToggle: () => mapping.toggle('midi') }}
           push={push}
+          nanokontrol={nanokontrol}
           liveInput={{
             input: liveInput,
             latency: input.latency,

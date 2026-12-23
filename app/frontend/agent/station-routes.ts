@@ -423,6 +423,8 @@ const INPUT = {
   unmap_control: HERE,
   get_push: HERE,
   set_push: HERE,
+  get_nanokontrol: HERE,
+  set_nanokontrol: HERE,
 } satisfies Record<string, ToolRow>
 
 // The stations themselves: which stations there are, and this one's switch between control mode and Play here.

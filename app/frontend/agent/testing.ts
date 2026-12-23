@@ -123,6 +123,7 @@ import { DEFAULT_STROKE_ROWS } from '@/pages/live/timeline-model'
 import { clampZoom } from '@/pages/live/timeline-view'
 import { DEFAULT_AGENT_COLS, DEFAULT_VIEW_ROWS, barHeightOf, type BarHeight, type StripView } from '@/pages/live/workstation-layout'
 import { PLACE } from '@/lib/place'
+import { NanokontrolConnection } from '@/nanokontrol/connection'
 import { PushConnection } from '@/push/connection'
 
 import {
@@ -1589,6 +1590,7 @@ export function createTestHost(options: TestHostOptions = {}): TestHost {
     picks: createPickPrefs(null),
     // No MIDI under Node: a test that wants a Push puts a connection with a stand-in device here.
     push: new PushConnection({ host: { page: () => host, chords: () => null }, storage: null, usb: null }),
+    nanokontrol: new NanokontrolConnection({ host: { page: () => host }, storage: null }),
     soundcloud,
     soundcloudRun,
     publish: publishing,

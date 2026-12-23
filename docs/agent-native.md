@@ -15,7 +15,7 @@ steps are to come, so there is no total.
 
 <!-- summary:start -->
 
-511 things a person can do: 498 an agent can do too, through 247 tools, and 13 only a person can.
+513 things a person can do: 500 an agent can do too, through 249 tools, and 13 only a person can.
 
 <!-- summary:end -->
 
@@ -1127,6 +1127,8 @@ message.
 | Set what the Push pads and display are: notes, chords, the paint field or the performance; the page; the layout, the octave, accent, the beat light; how bright its lights are | The sheet of what plays the Keys, Push, Pads; the buttons on the Push, and its Setup page | `set_push` | pads: "field" shows the piece on the 64 pads, and "perform" its scenes, sounds and cues. The pages are device, mix, stroke, chords, scale, perform, piece, browse, setup, sets and export. |
 | Perform the piece from the Push: scenes and cues on the pads and the buttons beside them, the dials and the sounds on the encoders and the touch strip | The Push, Session pressed twice; the sheet of what plays the Keys, Push, Pads, Perform | `set_push`, `go_to_scene`, `set_sound_in`, `set_dial`, `play_cue`, `capture_scene`, `edit_scene`, `remove_scene`, `add_cue`, `remove_cue`, `set_perform_options`, `reset_performance` | set_push with pads and page "perform" lays it out on the device, which is in the person's hands. Every press and turn there is one of the performing tools: a pad is set_sound_in at its scene's level, Shift and a pad edit_scene, a scene button go_to_scene. |
 | See what the Push display shows, and what each of its buttons does right now | The sheet of what plays the Keys, Push; the Push itself; Learn on the Push for its Help | `get_push` | Every button of the device has a job, read back with whether it is lit. Pads, buttons and encoders on the Push do what the tools in this table do, through the same functions (painting, selecting and editing strokes, markers, tempo and length, the browser, Keep, save, export); the device is in the person's hands. |
+| Connect and disconnect a KORG nanoKONTROL Studio | The sheet of what plays the Keys, nanoKONTROL Studio | `set_nanokontrol`, `get_nanokontrol` | Works over USB or Bluetooth MIDI. The first time, the browser asks the person for MIDI access. |
+| Set the nanoKONTROL Studio scene, mode, bank, and hardware options (auto-show mixer, 0 dB fader cap, toggle buttons, beat light) | The sheet of what plays the Keys, nanoKONTROL Studio; Select and Track ‹/› on the device | `set_nanokontrol`, `get_nanokontrol` | Scene 1 runs Mixer (Banks 0–6 painted stems 1–56, Bank 7 Main), Perform, or Device mode. Left buttons: Track ‹/› steps stem banks, Marker ‹/› steps scenes in Perform mode (markers otherwise), Marker Set captures a scene in Perform mode (tap tempo otherwise), and Cycle + ‹‹ reverses the selected stroke or active stem. Scenes 2–5 forward directly to MIDI Map. |
 | Export the piece to a file, of one pass of the loop or many | Header, Export; Mod+Shift+R opens the panel, and again exports | `export_audio` | The files land in the person's downloads. Many passes are rendered from the piece's first, with chance and drift as the seed has them. |
 | Choose what an export writes: a WAV, an MP3 or both | Export panel, Format | `export_audio` | The choice is the export's own argument; it stays set in the panel. |
 | Choose an export's shape: a one shot with its tail, a loop that ends on the loop's edge, or a fade-out that plays on past the last pass and fades to silence | Export panel, Shape | `export_audio` |  |
@@ -1476,6 +1478,8 @@ message.
 | `unmap_control` | Remove a mapping |  |
 | `get_push` | Read the Push | reads only |
 | `set_push` | Connect and set up the Push |  |
+| `get_nanokontrol` | Read the nanoKONTROL Studio | reads only |
+| `set_nanokontrol` | Connect and set up the nanoKONTROL Studio |  |
 
 <!-- tools:end -->
 

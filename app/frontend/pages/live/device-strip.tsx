@@ -3,6 +3,7 @@ import { useContext, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef
 import { parsePushPortName, type ControlSurface, type StorageLike } from '@kieranklaassen/live-mix'
 import { DeviceFrame, infoProps, infoText, KeptSheet, LiveMixContext, LiveMixProvider, type MeterSource, PlainAction, SheetPart, Tick } from '@kieranklaassen/live-mix/react'
 
+import { isNanokontrolPort } from '@/nanokontrol/protocol'
 import { soundStripOwner } from '@/audio/arrangement-score'
 import type { PluginBuffer, PluginHostState } from '@/audio/plugin-host'
 import { BRUSH_PINNED_INSERTS, type LiveEngine } from '@/audio/live-engine'
@@ -27,6 +28,7 @@ import { PeakWatch } from './peak-holds'
 import NotesBlock, { type NoteMakerTools } from './notes-block'
 import PlayToolsBar, { type PlayTools, VOICE_TAKES, voiceInfo } from './play-tools-bar'
 import PluginsPanel from './plugins-panel'
+import NanokontrolPanel from './nanokontrol-panel'
 import PushPanel from './push-panel'
 import type { RandomizeTools } from './randomize'
 import RandomizeBlock from './randomize-block'
@@ -36,6 +38,7 @@ import { BarFoldCell } from './shell-cells'
 import { Hint, InBlock, OutBlock, useStripLevel } from './signal-flow'
 import SoundPick, { type SoundPickSamples } from './sound-pick'
 import { UprightPlates, plateZoom, standsUpright } from './upright-plates'
+import type { NanokontrolHandle } from './use-nanokontrol'
 import type { PushHandle } from './use-push'
 import { useRenderCount } from './use-render-count'
 import { SwitchedOffLine } from './station-offer'
@@ -147,6 +150,8 @@ interface DeviceStripProps {
   midiMap?: MidiMapLink
   /** An Ableton Push as a note source and control surface; left out, the strip has no Push block. */
   push?: PushHandle | null
+  /** A KORG nanoKONTROL Studio control surface; left out, the strip has no nanoKONTROL Studio block. */
+  nanokontrol?: NanokontrolHandle | null
   liveInput: LiveInputPanelProps
   /** Record, beside Input in the chain of the live input: its mode cells and each mode's tools. Left out, the chain has no such block. */
   record?: RecordTools
@@ -234,6 +239,8 @@ interface DeviceStripProps {
 
 /** A connected Push plays through its own script: its ports leave the MIDI picker. */
 const isPushPort = (name: string): boolean => parsePushPortName(name) !== null
+/** Both dedicated control surfaces leave the generic MIDI picker while connected. */
+const isPushOrNanokontrolPort = (name: string): boolean => isPushPort(name) || isNanokontrolPort(name)
 
 /** The first row of the left column: the bar's title in the Mix, the channel the chain belongs to in a chain. */
 const SWITCH_ROWS = 1
@@ -389,6 +396,7 @@ export default function DeviceStrip({
   surface,
   midiMap,
   push = null,
+  nanokontrol = null,
   liveInput,
   record,
   instrumentId,
@@ -811,6 +819,7 @@ export default function DeviceStrip({
                   from={{
                     midi: midiInputs > 0,
                     push: push ? push.status.midi === 'on' : undefined,
+                    nanokontrol: nanokontrol ? nanokontrol.status.midi === 'on' : undefined,
                     open: inputsOpen,
                     onSetUp: () => setInputsOpen(true),
                   }}
@@ -997,7 +1006,15 @@ export default function DeviceStrip({
                 onSustain={onMidiSustain}
                 onKeep={onMidiKeep}
                 storage={storage}
-                hidePort={push?.status.midi === 'on' ? isPushPort : undefined}
+                hidePort={
+                  push?.status.midi === 'on' && nanokontrol?.status.midi === 'on'
+                    ? isPushOrNanokontrolPort
+                    : push?.status.midi === 'on'
+                      ? isPushPort
+                      : nanokontrol?.status.midi === 'on'
+                        ? isNanokontrolPort
+                        : undefined
+                }
                 onInputsChange={setMidiInputs}
               >
                 {/* Map mode is worked on the page itself: the sheet gets out of its way. */}
@@ -1027,6 +1044,23 @@ export default function DeviceStrip({
             >
               <div className="al-inputs__list">
                 <PushPanel enabled={enabled} connection={push.connection} status={push.status} />
+              </div>
+            </SheetPart>
+          )}
+          {nanokontrol && (
+            <SheetPart
+              name="nanoKONTROL Studio"
+              state={nanokontrol.status.midi === 'on' ? 'Connected' : 'Not connected'}
+              on={nanokontrol.status.midi === 'on'}
+              line="A KORG nanoKONTROL Studio over USB or Bluetooth. Its faders, knobs, transport, and jog wheel control the mixer, performance, or devices; Scenes 2–5 forward to MIDI Map."
+              data-testid="device-nanokontrol"
+              {...infoProps(
+                'nanoKONTROL Studio',
+                'A control surface over USB or Bluetooth MIDI: eight faders, eight knobs, Mute/Solo/Rec/Select buttons, transport, and a jog wheel. Scene 1 runs Mixer, Perform, or Device mode; Scenes 2–5 forward to MIDI Map.',
+              )}
+            >
+              <div className="al-inputs__list">
+                <NanokontrolPanel enabled={enabled} connection={nanokontrol.connection} status={nanokontrol.status} />
               </div>
             </SheetPart>
           )}

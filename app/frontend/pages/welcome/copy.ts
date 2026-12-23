@@ -796,6 +796,7 @@ export const SECTIONS: Section[] = [
           { name: 'Key Map', keys: 'Cmd Shift K', text: 'The same with the computer keyboard: click a control, press the key it should have.' },
           { name: 'What can be mapped', text: 'Any button, the markers, the faders, pans, mutes and solos, the knobs of every effect and of the instrument, and the scenes, cues and dials of a performance.' },
           { name: 'Ableton Push 2 and 3', marks: ['untried'], text: 'The pads play the instrument in key, show the field, or lay out the performance. The encoders turn what the display shows. Four pad modes, eleven display pages, and a job for every button.' },
+          { name: 'KORG nanoKONTROL Studio', marks: ['untried'], text: 'Eight faders, eight knobs, transport and a jog wheel over USB or Bluetooth. Scene 1 runs Mixer, Perform or Device mode; Scenes 2–5 forward to MIDI Map.' },
           { name: 'Ableton Link', marks: ['mac'], text: 'One tempo and the same place in the bar with every Link app on the network. Send the master out as Link audio, or take a channel in where the microphone goes.' },
           { name: 'MIDI keyboards', marks: ['untried'], text: 'Connect once and every keyboard plugged in plays the instrument. How hard a key is hit is how loud it is, and the sustain pedal holds.' },
           { name: 'Your plug-ins', marks: ['mac'], text: 'VST3 and Audio Unit plug-ins sit in the chains beside the built-in effects, and plug-in instruments play from the keys.' },

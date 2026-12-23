@@ -28,6 +28,7 @@ import { performTools } from './perform'
 import { playingTools } from './playing'
 import { proposalTools } from './proposals'
 import { publishTools } from './publish'
+import { nanokontrolTools } from './nanokontrol'
 import { pushTools } from './push'
 import { sessionTools } from './session'
 import { sharingTools } from './sharing'
@@ -73,6 +74,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
   ...keptExportTools,
   ...mappingTools,
   ...pushTools,
+  ...nanokontrolTools,
 ]
 
 const byName = new Map(AGENT_TOOLS.map((tool) => [tool.name, tool]))

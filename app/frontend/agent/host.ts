@@ -90,6 +90,7 @@ import type { LinkCell, TransportState } from '@/pages/live/transport'
 import type { AgentPane, StripView } from '@/pages/live/workstation-layout'
 import type { AccountKeyStatus } from '@/pages/live/use-account-key'
 import type { AudioStatus } from '@/pages/live/use-audio-start'
+import type { NanokontrolControl } from '@/nanokontrol/connection'
 import type { PushControl } from '@/push/connection'
 import type { InputDevice } from '@/pages/live/use-live-input'
 import type { KeepChannel, KeepOutcome, KeepSection, KeepSource, KeepState } from '@/pages/live/use-keep'
@@ -866,6 +867,8 @@ export interface AgentHost {
   readonly picks: PickPrefs
   /** An Ableton Push 2 or 3: whether one is connected, and what its pads and display are set to. */
   push: PushControl
+  /** A KORG nanoKONTROL Studio: whether one is connected, its active scene, mode, bank, and strip readings. */
+  nanokontrol: NanokontrolControl
   /** The Publish page's SoundCloud state. It is the page's as last rendered, so a tool reads it again after `settle()`. */
   readonly soundcloud: AgentSoundcloud
   /** The Publish page's other side, the site's public place. It is the page's as last rendered, so a tool reads it again after `settle()`. */

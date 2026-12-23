@@ -27,6 +27,9 @@ import {
   type MockAudioWorkletNode,
 } from '@kieranklaassen/live-mix/testing'
 
+import { NanokontrolConnection } from '@/nanokontrol/connection'
+import type { NanokontrolHandle } from '@/pages/live/use-nanokontrol'
+import { VirtualNanokontrol } from '@/nanokontrol/testing'
 import { DEFAULT_CHORDS, chordParameters, withChord, withColour, type ChordSetup } from '@/audio/chords'
 import { noteName, voiceChords } from '@/audio/lilt/music'
 import { standIn, standInFor } from '@/agent/testing-engine'
@@ -244,6 +247,7 @@ function Strip({
   frames,
   randomize,
   midiMap,
+  nanokontrol,
   open,
   onOpenChange,
   narrow,
@@ -253,6 +257,8 @@ function Strip({
 }: {
   /** Collects what the tuning picker sets, as the page hands it to the arrangement. */
   onTuningChange?: (tuning: KeyTuningId) => void
+  /** A KORG nanoKONTROL Studio handle; left out, the strip has none. */
+  nanokontrol?: NanokontrolHandle | null
   /** The voice as a thing that plays the Keys, as the page hands it over; left out, a page with no Sing to offer. */
   voice?: PlayVoice
   /** What is left to chance about a stroke, as the page hands it over; left out, a painted sound's chain starts at its effects. */
@@ -373,6 +379,7 @@ function Strip({
       />
       <DeviceStrip
         midiMap={midiMap}
+        nanokontrol={nanokontrol}
         enabled={enabled}
         playable={playable}
         live={live}
@@ -5243,6 +5250,42 @@ describe('bringIntoBar, a control the keys put the focus on', () => {
     // Pressed with the pointer: the bar does not move under the pointer.
     expect(control(1439, 1469, false)).not.toHaveBeenCalled()
     expect(control(0, 0)).not.toHaveBeenCalled()
+  })
+})
+
+describe('nanoKONTROL Studio in DeviceStrip', () => {
+  it('shows the nanoKONTROL pill before Voice, opens its sheet part, and hides its ports from MIDI while connected', async () => {
+    const nk = new VirtualNanokontrol()
+    const connection = new NanokontrolConnection({
+      host: { page: () => null },
+      storage: null,
+      requestMidiAccess: async () => nk.midiAccess(),
+      midiAllowed: async () => false,
+      setInterval: () => 0,
+      clearInterval: () => {},
+    })
+    const voice = { on: false, busy: false, takes: 'keys' as const, onChange: vi.fn(), onSetUp: vi.fn() }
+    const { container, rerender } = render(
+      <Strip enabled voice={voice} nanokontrol={{ connection, status: connection.status() }} />,
+    )
+
+    expect(screen.getByTestId('played-from-nanokontrol').hasAttribute('data-on')).toBe(false)
+    expect(screen.getByTestId('played-from').lastElementChild).toBe(screen.getByTestId('played-from-voice'))
+    fireEvent.click(screen.getByTestId('inputs-open'))
+    expect(screen.getByTestId('device-nanokontrol')).toBeTruthy()
+    expect(undescribedControls(container)).toEqual([])
+
+    await act(async () => {
+      await connection.connect()
+    })
+    rerender(<Strip enabled voice={voice} nanokontrol={{ connection, status: connection.status() }} />)
+    expect(screen.getByTestId('played-from-nanokontrol').hasAttribute('data-on')).toBe(true)
+    expect(screen.getByTestId('played-from').lastElementChild).toBe(screen.getByTestId('played-from-voice'))
+    expect(undescribedControls(container)).toEqual([])
+
+    await act(async () => {
+      await connection.dispose()
+    })
   })
 })
 
