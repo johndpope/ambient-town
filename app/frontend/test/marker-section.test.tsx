@@ -270,6 +270,7 @@ describe('marker disclosure indicator and section popover', () => {
           JSON.stringify({
             ok: true,
             compat: 'Wonder',
+            arc_pos: 0.04,
             recommendations: [
               {
                 rel_path: SAMPLE_REC,
@@ -278,10 +279,32 @@ describe('marker disclosure indicator and section popover', () => {
                 bars: 4,
                 score: 0.601,
                 why: 'fills air_8k+, new role Pluck',
+                parts: { newman_mlp: 0.84, band_fill: 0.68, arc_fit: 0.71, dm_dia: 0.86, taste_adj: 0.08 },
                 stack_eval: { min_bar_dia: 0.85, low250_share: 0.18, passes_gates: true },
               },
             ],
+            rejected_count: 1,
+            rejected_sample: [
+              {
+                rel_path: '09_Album_Story_Kits/WALLE_Dm_84bpm/03_Bass_Sub.wav',
+                role: 'Bass',
+                score: 0.41,
+                rejected_reasons: ['mud(0.51>0.45)'],
+              },
+            ],
+            model_meta: {
+              ranker_loaded: true,
+              train_albums: 50,
+              val_top3_acc: 0.72,
+              taste_votes: 2,
+            },
           }),
+          { status: 200 },
+        )
+      }
+      if (u.endsWith('/api/section/feedback')) {
+        return new Response(
+          JSON.stringify({ ok: true, stats: { n_votes: 3, n_likes: 2, n_dislikes: 1 } }),
           { status: 200 },
         )
       }
@@ -320,10 +343,29 @@ describe('marker disclosure indicator and section popover', () => {
     await waitFor(() => {
       expect(popover.textContent).toContain('Recommendations (Wonder)')
       expect(popover.textContent).toContain('[Pluck] 06_Pluck_Mallet_GlockSparkle')
+      expect(screen.getByTestId('mp-model-meta').textContent).toContain('Newman MLP (50 alb · T3 72%)')
+      expect(screen.getByTestId('mp-rec-pills').textContent).toContain('MLP 84%')
+      expect(screen.getByTestId('mp-rec-pills').textContent).toContain('Band 68%')
+      expect(screen.getByTestId('mp-rec-pills').textContent).toContain('Taste +8%')
     })
 
-    // Zero undescribed controls even with tracks, audit, and recommendation rows rendered
+    // Vetoed by 4-Gate Physics disclosure
+    fireEvent.click(screen.getByTestId('mp-veto-toggle'))
+    await waitFor(() => {
+      expect(screen.getByTestId('mp-veto-list').textContent).toContain('mud(0.51>0.45)')
+    })
+
+    // Zero undescribed controls even with tracks, audit, recommendation pills, voting, and veto list rendered
     expect(undescribedControls(popover)).toEqual([])
+
+    // Thumbs-up taste vote
+    fireEvent.click(screen.getByTestId('mp-rec-like'))
+    await waitFor(() => {
+      const fbCall = fetchSpy.mock.calls.find(([u]) => String(u).endsWith('/api/section/feedback'))
+      expect(fbCall).toBeTruthy()
+      expect(JSON.parse(String((fbCall?.[1] as RequestInit | undefined)?.body ?? '{}')).label).toBe(1)
+      expect(screen.getByTestId('mp-model-meta').textContent).toContain('Taste: 3 votes')
+    })
 
     // Ghost proposal
     fireEvent.click(screen.getByRole('button', { name: 'Ghost' }))

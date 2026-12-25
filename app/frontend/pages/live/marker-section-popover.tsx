@@ -91,6 +91,38 @@ interface AuditResult {
   error?: string
 }
 
+interface RecommendationParts {
+  newman_mlp?: number
+  band_fill?: number
+  role_div?: number
+  tex_contrast?: number
+  dm_dia?: number
+  role_cooc?: number
+  arc_fit?: number
+  taste_adj?: number
+  reg_pen?: number
+}
+
+interface RecommendationModelMeta {
+  ranker_loaded?: boolean
+  train_albums?: number
+  train_windows?: number
+  val_top1_acc?: number
+  val_top3_acc?: number
+  val_mrr?: number
+  taste_votes?: number
+  taste_likes?: number
+  taste_dislikes?: number
+}
+
+interface RejectedRecommendation {
+  rel_path: string
+  role: string
+  score: number
+  rejected_reasons: string[]
+  parts?: RecommendationParts
+}
+
 interface RecommendationItem {
   rel_path: string
   role: string
@@ -98,6 +130,7 @@ interface RecommendationItem {
   bars: number
   score: number
   why: string
+  parts?: RecommendationParts
   stack_eval?: { min_bar_dia?: number; low250_share?: number; passes_gates?: boolean }
 }
 
@@ -246,6 +279,11 @@ export function MarkerSectionPopover({
   const [audit, setAudit] = useState<AuditResult | null>(null)
   const [recs, setRecs] = useState<RecommendationItem[] | null>(null)
   const [recsCompat, setRecsCompat] = useState<string>('auto')
+  const [recModelMeta, setRecModelMeta] = useState<RecommendationModelMeta | null>(null)
+  const [rejectedCount, setRejectedCount] = useState(0)
+  const [rejectedSample, setRejectedSample] = useState<RejectedRecommendation[]>([])
+  const [showVetoed, setShowVetoed] = useState(false)
+  const [votedMap, setVotedMap] = useState<Record<string, 1 | -1>>({})
   const [busyAction, setBusyAction] = useState<string | null>(null)
 
   const [mintJob, setMintJob] = useState<{ percent: number; stage: string } | null>(null)
@@ -253,6 +291,10 @@ export function MarkerSectionPopover({
   const [copiedFlag, setCopiedFlag] = useState(false)
 
   const spanSec = Math.max(0.5, endSec - startSec)
+  const arcPos = useMemo(() => {
+    if (meta.loopLengthSec <= 0) return 0.5
+    return Math.max(0, Math.min(1, Number((((startSec + endSec) * 0.5) / meta.loopLengthSec).toFixed(4))))
+  }, [startSec, endSec, meta.loopLengthSec])
   const barSec = meta.bpm > 0 ? (60 / meta.bpm) * 4 : 2.857
   const spanBars = Math.max(1, Math.round(spanSec / barSec))
 
@@ -580,6 +622,51 @@ export function MarkerSectionPopover({
     }
   }
 
+  const sendTasteFeedback = useCallback(
+    async (relPath: string, label: 1 | -1, source: 'thumbs_up' | 'thumbs_down' | 'paint' | 'ghost') => {
+      try {
+        const res = await fetch(`${mintUrl}/api/section/feedback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            stems: sectionStemsPayload,
+            candidate_rel_path: relPath,
+            label,
+            source,
+            arc_pos: arcPos,
+            marker_name: marker.name || `Section ${markerNumber}`,
+            compat: recsCompat,
+          }),
+        })
+        if (!res.ok) return
+        const json = (await res.json()) as {
+          ok?: boolean
+          stats?: { n_votes?: number; n_likes?: number; n_dislikes?: number }
+        }
+        if (json.ok && json.stats) {
+          setRecModelMeta((prev) => ({
+            ...(prev ?? {}),
+            taste_votes: json.stats?.n_votes ?? prev?.taste_votes ?? 0,
+            taste_likes: json.stats?.n_likes ?? prev?.taste_likes ?? 0,
+            taste_dislikes: json.stats?.n_dislikes ?? prev?.taste_dislikes ?? 0,
+          }))
+          if (source === 'thumbs_up' || source === 'thumbs_down') {
+            setVotedMap((prev) => ({ ...prev, [relPath]: label }))
+            say(
+              label > 0
+                ? `Liked ${shortStemLabel(relPath)} (${json.stats.n_votes ?? 0} taste votes).`
+                : `Skipped ${shortStemLabel(relPath)} (${json.stats.n_votes ?? 0} taste votes).`,
+              'ok',
+            )
+          }
+        }
+      } catch {
+        // Non-blocking feedback logging
+      }
+    },
+    [mintUrl, sectionStemsPayload, arcPos, marker.name, markerNumber, recsCompat, say],
+  )
+
   const handleRecommend = async () => {
     setBusyAction('recommend')
     try {
@@ -590,12 +677,16 @@ export function MarkerSectionPopover({
           stems: sectionStemsPayload,
           compat: 'auto',
           top_k: 4,
+          arc_pos: arcPos,
         }),
       })
       const json = (await res.json()) as {
         ok: boolean
         compat?: string
         recommendations?: RecommendationItem[]
+        rejected_count?: number
+        rejected_sample?: RejectedRecommendation[]
+        model_meta?: RecommendationModelMeta
         error?: string
       }
       if (!res.ok || !json.ok) {
@@ -604,6 +695,9 @@ export function MarkerSectionPopover({
       }
       setRecsCompat(json.compat ?? 'auto')
       setRecs(json.recommendations ?? [])
+      setRecModelMeta(json.model_meta ?? null)
+      setRejectedCount(json.rejected_count ?? (json.rejected_sample?.length ?? 0))
+      setRejectedSample(json.rejected_sample ?? [])
       say(`Found ${(json.recommendations ?? []).length} gate-verified picks (${json.compat ?? 'auto'}).`, 'ok')
     } catch (err) {
       say(`Recommender unreachable (${err instanceof Error ? err.message : String(err)}).`, 'err')
@@ -1106,40 +1200,120 @@ export function MarkerSectionPopover({
 
         {recs && (
           <div className="al-mp-recs">
-            <div className="font-mono text-[8px] uppercase text-al-dim">
-              Recommendations ({recsCompat})
+            <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase text-al-dim">
+              <span>Recommendations ({recsCompat})</span>
+              {recModelMeta && (
+                <span className="truncate normal-case text-al-muted" data-testid="mp-model-meta">
+                  {recModelMeta.ranker_loaded
+                    ? `Newman MLP (${recModelMeta.train_albums ?? 0} alb · T3 ${Math.round((recModelMeta.val_top3_acc ?? 0) * 100)}%)`
+                    : 'Heuristic + Physics'}
+                  {` · Taste: ${recModelMeta.taste_votes ?? 0} votes`}
+                </span>
+              )}
             </div>
             {recs.length === 0 ? (
               <div className="font-mono text-[8px] text-al-dim">No additional gate-passing picks found.</div>
             ) : (
-              recs.map((rec) => (
-                <div key={rec.rel_path} className="al-mp-rec-row">
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-mono text-[9px] text-al-text" title={rec.rel_path}>
-                      [{rec.role}] {shortStemLabel(rec.rel_path)}
+              recs.map((rec) => {
+                const vote = votedMap[rec.rel_path]
+                const p = rec.parts
+                const tastePct = p?.taste_adj !== undefined ? Math.round(p.taste_adj * 100) : 0
+                return (
+                  <div
+                    key={rec.rel_path}
+                    className={`al-mp-rec-card ${vote === -1 ? 'opacity-55' : ''}`}
+                    data-testid="mp-rec-card"
+                  >
+                    <div className="al-mp-rec-row">
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-mono text-[9px] text-al-text" title={rec.rel_path}>
+                          [{rec.role}] {shortStemLabel(rec.rel_path)}
+                        </div>
+                        <div className="truncate font-mono text-[8px] text-al-dim" title={rec.why}>
+                          {rec.why}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className={`al-mp-mini ${vote === 1 ? 'al-mp-mini--like' : ''}`}
+                        data-testid="mp-rec-like"
+                        onClick={() => void sendTasteFeedback(rec.rel_path, 1, 'thumbs_up')}
+                        {...infoProps('Like suggestion', 'Upvotes this stem for similar sections to train your personal taste model.')}
+                      >
+                        👍
+                      </button>
+                      <button
+                        type="button"
+                        className={`al-mp-mini ${vote === -1 ? 'al-mp-mini--dislike' : ''}`}
+                        data-testid="mp-rec-dislike"
+                        onClick={() => void sendTasteFeedback(rec.rel_path, -1, 'thumbs_down')}
+                        {...infoProps('Skip suggestion', 'Downvotes this stem for similar sections so future picks adapt to your ears.')}
+                      >
+                        👎
+                      </button>
+                      <button
+                        type="button"
+                        className="al-mp-mini"
+                        onClick={() => void placeStemInSection(rec.rel_path, rec.why, { asGhost: true })}
+                        {...infoProps('Propose as ghost', 'Drops this recommended stem as a ghost proposal inside this marker span.')}
+                      >
+                        Ghost
+                      </button>
+                      <button
+                        type="button"
+                        className="al-mp-mini al-mp-mini--on"
+                        onClick={async () => {
+                          const ok = await placeStemInSection(rec.rel_path, rec.why, { asGhost: false })
+                          if (ok) void sendTasteFeedback(rec.rel_path, 1, 'paint')
+                        }}
+                        {...infoProps('Paint stem', 'Paints this recommended stem directly into this marker span and logs a soft keep vote.')}
+                      >
+                        Paint
+                      </button>
                     </div>
-                    <div className="truncate font-mono text-[8px] text-al-dim" title={rec.why}>
-                      {rec.why}
-                    </div>
+                    {p && (
+                      <div className="al-mp-pills" data-testid="mp-rec-pills">
+                        {p.newman_mlp !== undefined && <span className="al-mp-pill">MLP {Math.round(p.newman_mlp * 100)}%</span>}
+                        {p.band_fill !== undefined && <span className="al-mp-pill">Band {Math.round(p.band_fill * 100)}%</span>}
+                        {p.arc_fit !== undefined && <span className="al-mp-pill">Arc {Math.round(p.arc_fit * 100)}%</span>}
+                        {p.dm_dia !== undefined && <span className="al-mp-pill">Dia {Math.round(p.dm_dia * 100)}%</span>}
+                        {Math.abs(tastePct) >= 1 && (
+                          <span className={`al-mp-pill ${tastePct > 0 ? 'al-mp-pill--pos' : 'al-mp-pill--neg'}`}>
+                            Taste {tastePct > 0 ? '+' : ''}{tastePct}%
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    className="al-mp-mini"
-                    onClick={() => void placeStemInSection(rec.rel_path, rec.why, { asGhost: true })}
-                    {...infoProps('Propose as ghost', 'Drops this recommended stem as a ghost proposal inside this marker span.')}
-                  >
-                    Ghost
-                  </button>
-                  <button
-                    type="button"
-                    className="al-mp-mini al-mp-mini--on"
-                    onClick={() => void placeStemInSection(rec.rel_path, rec.why, { asGhost: false })}
-                    {...infoProps('Paint stem', 'Paints this recommended stem directly into this marker span.')}
-                  >
-                    Paint
-                  </button>
-                </div>
-              ))
+                )
+              })
+            )}
+            {rejectedSample.length > 0 && (
+              <div className="mt-0.5">
+                <button
+                  type="button"
+                  className="al-mp-veto-toggle"
+                  data-testid="mp-veto-toggle"
+                  onClick={() => setShowVetoed((v) => !v)}
+                  {...infoProps('Toggle vetoed stems', 'Shows or hides candidate stems rejected by the 4-gate physics checks (harmony, mud, phase, headroom).')}
+                >
+                  {showVetoed ? 'Hide' : 'Show'} vetoed by 4-Gate Physics ({rejectedCount || rejectedSample.length})
+                </button>
+                {showVetoed && (
+                  <div className="al-mp-veto-list" data-testid="mp-veto-list">
+                    {rejectedSample.map((rj) => (
+                      <div key={rj.rel_path} className="al-mp-veto-row">
+                        <span className="truncate font-mono text-[8px] text-al-muted" title={rj.rel_path}>
+                          [{rj.role}] {shortStemLabel(rj.rel_path)}
+                        </span>
+                        <span className="shrink-0 font-mono text-[8px] text-amber-300">
+                          {rj.rejected_reasons.join(', ')}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
           </div>
         )}
