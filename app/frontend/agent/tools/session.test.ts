@@ -409,7 +409,7 @@ describe('start_audio', () => {
 describe('set_theme', () => {
   it('switches to each colour scheme', async () => {
     const host = createTestHost()
-    for (const theme of ['paper', 'water', 'dusk', 'night', 'sand', 'groovebox', 'chalk', 'mist', 'graphite']) {
+    for (const theme of ['paper', 'water', 'dusk', 'night', 'sand', 'groovebox', 'chalk', 'mist', 'iris', 'graphite']) {
       expect(await call(host, 'set_theme', { theme })).toEqual({ theme })
       expect(host.page.scheme).toBe(theme)
     }

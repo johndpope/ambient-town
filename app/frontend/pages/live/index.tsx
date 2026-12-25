@@ -8424,6 +8424,7 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
           inPiece={samplesInPiece}
           sampleInfo={shownInfo}
           sampleFaults={sampleFaults}
+          agentHost={agent.host}
         >
           <PaneSplitter
             orientation="vertical"
@@ -8685,6 +8686,11 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
                   'Name marker',
                 )
               }
+            },
+            sectionContext: {
+              agentHost: agent.host,
+              agentWindow: agent.window,
+              outsideAgent: { status: outsideAgent.status, agents: outsideAgent.agents },
             },
           }}
           toolbar={

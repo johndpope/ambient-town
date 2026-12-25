@@ -546,7 +546,7 @@ describe('The loop brace on the ruler', () => {
         ['after', '300px', '500px'],
       ])
       expect(infoOf('loop-brace-part')).toMatchObject({ title: 'Loop brace', text: expect.stringContaining('4 s of it: the timeline comes round on this stretch alone') })
-      expect(infoOf('loop-brace-part')?.text).toContain('A double-click on the brace loops the whole piece again')
+      expect(infoOf('loop-brace-part')?.text).toContain('A click on the brace loops the whole piece again')
       // The end of the piece says which of the two braces is which.
       expect(infoOf('loop-brace-end')?.text).toContain('The grey brace along the top of the ruler is the whole piece, 32 seconds')
       expect(resolveInfo(shades()[0], document.body)).toMatchObject({ title: 'Outside the loop', text: expect.stringContaining('not heard') })
@@ -577,17 +577,17 @@ describe('The loop brace on the ruler', () => {
       expect(shades()).toHaveLength(2)
     })
 
-    it('asks for the whole piece again on a double-click, and on nothing less', () => {
+    it('asks for the whole piece again on a single click without seeking the ruler', () => {
       const onLoopWhole = vi.fn()
-      timeline({ brace: BRACE, onLoopWhole })
+      const onSeek = vi.fn()
+      timeline({ brace: BRACE, onLoopWhole, onSeek })
       fireEvent.click(part())
-      expect(onLoopWhole).not.toHaveBeenCalled()
-      fireEvent.doubleClick(part())
       expect(onLoopWhole).toHaveBeenCalledTimes(1)
+      expect(onSeek).not.toHaveBeenCalled()
       cleanup()
-      // Where the page gives it nothing to ask, a double-click does nothing.
+      // Where the page gives it nothing to ask, a click does nothing.
       timeline({ brace: BRACE })
-      expect(() => fireEvent.doubleClick(part())).not.toThrow()
+      expect(() => fireEvent.click(part())).not.toThrow()
       expect(part().dataset.lit).toBe('true')
     })
   })

@@ -14,18 +14,20 @@ describe('agentCommands', () => {
     ).toEqual({
       claudeCode: 'claude mcp add --scope user ambient-live -- node /home/me/ambient-live/bridge/stdio.mjs',
       codex: 'codex mcp add ambient-live -- node /home/me/ambient-live/bridge/stdio.mjs',
+      antigravity: 'agy mcp add ambient-live -- node /home/me/ambient-live/bridge/stdio.mjs',
       http: 'http://127.0.0.1:47447/mcp  with the header  Authorization: Bearer abc123',
     })
   })
 
   it('quotes a path with spaces in it', () => {
-    const { claudeCode, codex } = agentCommands({
+    const { claudeCode, codex, antigravity } = agentCommands({
       command: ['node', '/Users/me/My Music/ambient-live/bridge/stdio.mjs'],
       mcpUrl: 'http://127.0.0.1:1/mcp',
       token: 't',
     })
     expect(claudeCode).toBe('claude mcp add --scope user ambient-live -- node "/Users/me/My Music/ambient-live/bridge/stdio.mjs"')
     expect(codex).toBe('codex mcp add ambient-live -- node "/Users/me/My Music/ambient-live/bridge/stdio.mjs"')
+    expect(antigravity).toBe('agy mcp add ambient-live -- node "/Users/me/My Music/ambient-live/bridge/stdio.mjs"')
   })
 
   it('quotes what a shell would read its own way', () => {

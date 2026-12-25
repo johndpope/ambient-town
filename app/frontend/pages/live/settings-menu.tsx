@@ -417,10 +417,13 @@ function OutsideAgentRows({ agent }: { agent: OutsideAgent }) {
       {commands &&
         (
           [
-            ['claude-code', 'Copy line for Claude Code', commands.claudeCode],
-            ['codex', 'Copy line for Codex', commands.codex],
+            ['claude-code', 'Copy line for Claude Code', 'Claude Code', commands.claudeCode],
+            ['codex', 'Copy line for Codex', 'Codex', commands.codex],
+            ...(commands.antigravity
+              ? ([['antigravity', 'Copy line for Antigravity', 'Antigravity', commands.antigravity]] as const)
+              : []),
           ] as const
-        ).map(([which, label, line]) => (
+        ).map(([which, label, name, line]) => (
           <button
             key={which}
             type="button"
@@ -430,7 +433,7 @@ function OutsideAgentRows({ agent }: { agent: OutsideAgent }) {
             data-testid={`outside-agent-copy-${which}`}
             {...infoProps(
               label,
-              `Copies the line that tells ${which === 'codex' ? 'Codex' : 'Claude Code'} where the app is. Run it once in a terminal; after that the agent finds the app whenever this switch is on.`,
+              `Copies the line that tells ${name} where the app is. Run it once in a terminal; after that the agent finds the app whenever this switch is on.`,
             )}
           >
             {copied === which ? 'Copied' : label}

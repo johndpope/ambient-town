@@ -21,6 +21,7 @@ export function agentCommands({ command, mcpUrl, token }) {
     // For every folder, not only the one the line is run in.
     claudeCode: `claude mcp add --scope user ambient-live -- ${line}`,
     codex: `codex mcp add ambient-live -- ${line}`,
+    antigravity: `agy mcp add ambient-live -- ${line}`,
     http: `${mcpUrl}  with the header  Authorization: Bearer ${token}`,
   }
 }

@@ -323,6 +323,37 @@
   --lm-brush-ink-6: #2c3743;
 }
 
+[data-lm-theme='iris'] {
+  --lm-bg: #08090a;
+  --lm-panel: #0f1011;
+  --lm-raised: #191a1b;
+  --lm-sunken: #050506;
+  --lm-border: #23252a;
+  --lm-hairline: #34343a;
+  --lm-text: #f7f8f8;
+  --lm-muted: #a3a8b0;
+  --lm-dim: #8a8f98;
+  --lm-accent: #7c86e6;
+  --lm-accent-soft: #5e6ad240;
+  --lm-danger: #ec6a4f;
+  --lm-playhead: #f7f8f8;
+  --lm-grid-line: #121314;
+  --lm-grid-line-strong: #23252a;
+  --lm-rule: #010102;
+  --lm-brush-1: #4c55a8;
+  --lm-brush-2: #2f6fa8;
+  --lm-brush-3: #2f7a55;
+  --lm-brush-4: #2a6f74;
+  --lm-brush-5: #7a6a2a;
+  --lm-brush-6: #4a4d55;
+  --lm-brush-ink-1: #e0e3ff;
+  --lm-brush-ink-2: #d6ebff;
+  --lm-brush-ink-3: #d3f2e2;
+  --lm-brush-ink-4: #d1eff0;
+  --lm-brush-ink-5: #f5ecc9;
+  --lm-brush-ink-6: #e4e6ea;
+}
+
 :root {
   color-scheme: dark;
   --sans: Jost, 'Jost fallback', ui-sans-serif, system-ui, sans-serif;

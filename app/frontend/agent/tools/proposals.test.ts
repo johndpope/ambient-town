@@ -577,6 +577,7 @@ describe('set_outside_agent', () => {
     const commands = {
       claudeCode: 'claude mcp add --scope user ambient-live -- node /app/bridge/stdio.mjs',
       codex: 'codex mcp add ambient-live -- node /app/bridge/stdio.mjs',
+      antigravity: 'agy mcp add ambient-live -- node /app/bridge/stdio.mjs',
     }
     host.page.outsideAgent = { on: true, status: 'connected', agents: ['Claude Code'], commands, desktop: true }
     expect(await call(host, 'set_outside_agent')).toEqual({

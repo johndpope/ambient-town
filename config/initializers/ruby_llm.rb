@@ -34,9 +34,20 @@ Rails.application.configure do
         Rails.logger.info "The agent uses the Anthropic API key in #{found.place}."
       end
 
-      if ENV["AMBIENT_LIVE_AGENT_MODEL"].blank? && (picked = Agent::LocalKey.model)
+      picked = Agent::LocalKey.model if ENV["AMBIENT_LIVE_AGENT_MODEL"].blank?
+      if picked
         config.x.agent.model = picked
         Rails.logger.info "The agent asks #{picked}, the model picked in the desktop app's settings."
+      end
+
+      if ENV["AMBIENT_LIVE_AGENT_MODEL"].blank? && RubyLLM.config.anthropic_api_key.blank? && picked.blank?
+        if RubyLLM.config.gemini_api_key.present?
+          config.x.agent.model = "gemini-2.5-flash"
+          Rails.logger.info "The agent uses GEMINI_API_KEY with #{config.x.agent.model}."
+        elsif RubyLLM.config.openai_api_key.present?
+          config.x.agent.model = "gpt-4o"
+          Rails.logger.info "The agent uses OPENAI_API_KEY with #{config.x.agent.model}."
+        end
       end
     end
   end

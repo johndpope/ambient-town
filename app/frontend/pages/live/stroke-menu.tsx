@@ -359,7 +359,7 @@ export default function StrokeMenu({ at, stroke, shift, seed, pass, asksEnded = 
                 : all
                   ? `Puts the loop brace around the ${these} selected, from where the first starts to where the last ends, and switches the loop on: the timeline comes round on that stretch alone.`
                   : 'Puts the loop brace around this stroke, from its start to its end, and switches the loop on: the timeline comes round on that stretch alone.',
-              'Nothing is taken off the field: what lies outside the brace stays where it is and is not heard while the loop is on. A double-click on the brace, on the ruler, loops the whole piece again. One undo step.',
+              'Nothing is taken off the field: what lies outside the brace stays where it is and is not heard while the loop is on. A click on the brace, on the ruler, loops the whole piece again. One undo step.',
             ),
           }}
           onPick={onLoop}

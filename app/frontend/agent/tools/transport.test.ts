@@ -1292,6 +1292,104 @@ describe('set_length', () => {
   })
 })
 
+describe('insert_bars', () => {
+  afterEach(() => {
+    setFieldTime('time', DEFAULT_SIGNATURE)
+    setFieldBars(DEFAULT_BARS)
+    setFieldTempo(DEFAULT_BPM)
+  })
+
+  it('inserts empty bars atSec, shifts downstream strokes and markers, optionally extends crossing strokes, and undoes in one step', async () => {
+    const host = createTestHost()
+    const [first, second] = FACTORY_SAMPLES
+    await call(host, 'add_strokes', {
+      strokes: [
+        { soundId: first.id, startSec: 0, durationSec: 4 },
+        { soundId: second.id, startSec: 6, durationSec: 8 },
+        { soundId: first.id, startSec: 12, durationSec: 4 },
+      ],
+    })
+    await call(host, 'set_marker', { positionSec: 0, name: 'Intro' })
+    await call(host, 'set_marker', { positionSec: 12, name: 'Verse' })
+
+    const res = await call(host, 'insert_bars', {
+      atSec: 8,
+      bars: 4,
+      crossing: 'extend',
+      markerName: 'Bridge',
+    })
+    expect(res).toMatchObject({
+      bars: 20,
+      insertedBars: 4,
+      atSec: 8,
+      deltaSec: 8,
+      shiftedStrokes: 1,
+      extendedStrokes: 1,
+      shiftedMarkers: 1,
+      addedMarker: { positionSec: 8, name: 'Bridge' },
+      strokes: 3,
+    })
+
+    const starts = host.arrangement.strokes
+      .map((s) => [s.startSec, s.durationSec])
+      .sort((a, b) => a[0] - b[0])
+    expect(starts).toEqual([
+      [0, 4],
+      [6, 16],
+      [20, 4],
+    ])
+    expect(host.arrangement.snapshot.markers.map((m) => [m.sec, m.name])).toEqual([
+      [0, 'Intro'],
+      [8, 'Bridge'],
+      [20, 'Verse'],
+    ])
+
+    await call(host, 'undo')
+    expect(host.arrangement.bars).toBe(16)
+    expect(
+      host.arrangement.strokes
+        .map((s) => [s.startSec, s.durationSec])
+        .sort((a, b) => a[0] - b[0]),
+    ).toEqual([
+      [0, 4],
+      [6, 8],
+      [12, 4],
+    ])
+    expect(host.arrangement.snapshot.markers.map((m) => [m.sec, m.name])).toEqual([
+      [0, 'Intro'],
+      [12, 'Verse'],
+    ])
+  })
+
+  it('inserts atBar and afterMarker (middle and last), and refuses conflicting or invalid arguments', async () => {
+    const host = createTestHost()
+    const [first] = FACTORY_SAMPLES
+    await call(host, 'add_strokes', {
+      strokes: [
+        { soundId: first.id, startSec: 0, durationSec: 2 },
+        { soundId: first.id, startSec: 10, durationSec: 2 },
+      ],
+    })
+    await call(host, 'set_marker', { positionSec: 0, name: 'A' })
+    await call(host, 'set_marker', { positionSec: 10, name: 'B' })
+
+    const after1 = await call(host, 'insert_bars', { afterMarker: 1, bars: 2 })
+    expect(after1).toMatchObject({ bars: 18, atSec: 10, deltaSec: 4, shiftedStrokes: 1, shiftedMarkers: 1 })
+    expect(host.arrangement.snapshot.markers[1].sec).toBe(14)
+
+    const afterLast = await call(host, 'insert_bars', { afterMarker: 2, bars: 2 })
+    expect(afterLast).toMatchObject({ bars: 20, atSec: 36, deltaSec: 4, shiftedStrokes: 0, shiftedMarkers: 0 })
+
+    const byBar = await call(host, 'insert_bars', { atBar: 2, bars: 2 })
+    expect(byBar).toMatchObject({ bars: 22, atSec: 2, deltaSec: 4, shiftedStrokes: 1, shiftedMarkers: 1 })
+
+    expect(await refusal(host, 'insert_bars', { bars: 2, atSec: 4, atBar: 3 })).toContain('at most one')
+    expect(await refusal(host, 'insert_bars', { bars: 2, afterMarker: 9 })).toContain('no marker 9')
+    expect(await refusal(host, 'insert_bars', { bars: 240 })).toContain('past the 256')
+    expect(await refusal(host, 'insert_bars', { bars: 2, atBar: 30 })).toContain('past the end')
+  })
+})
+
 describe('set_time', () => {
   afterEach(() => {
     // How the field is read, its signature, its bars and its grid are the module's own: the next test starts from a new piece's.

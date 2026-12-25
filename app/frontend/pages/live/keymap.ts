@@ -340,7 +340,7 @@ export const SHORTCUT_SECTIONS: readonly ShortcutHelpSection[] = [
       {
         keys: 'Mod+L',
         description:
-          'Loop Selection: with a stroke, several, or a part of one selected, the loop brace goes around it and the loop is on, so the timeline comes round on that stretch alone. Nothing is taken off the field: the rest is not heard meanwhile. Pressed again on the same selection, or with nothing selected, it switches the loop off and on. A double-click on the brace loops the whole piece again',
+          'Loop Selection: with a stroke, several, or a part of one selected, the loop brace goes around it and the loop is on, so the timeline comes round on that stretch alone. Nothing is taken off the field: the rest is not heard meanwhile. Pressed again on the same selection, or with nothing selected, it switches the loop off and on. A click on the brace loops the whole piece again',
       },
       {
         keys: 'Click the ruler or the open field',

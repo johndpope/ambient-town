@@ -3307,11 +3307,18 @@ export default function Timeline({
                 {brace && pxPerSec > 0 && (
                   <div
                     // The brace around a part of the piece: the stretch the loop comes round on, lit while the loop is on.
-                    className={`absolute top-0 h-2 border-x-2 border-t-2 ${
-                      loopEnabled ? 'border-al-accent bg-al-accent/30' : 'border-al-muted/60 bg-al-muted/10'
+                    // Clicking the brace cancels the section loop and returns to looping the whole piece.
+                    className={`absolute top-0 h-2.5 cursor-pointer border-x-2 border-t-2 transition-colors ${
+                      loopEnabled
+                        ? 'border-al-accent bg-al-accent/30 hover:bg-al-accent/45'
+                        : 'border-al-muted/60 bg-al-muted/10 hover:bg-al-muted/25'
                     }`}
                     style={{ left: brace.startSec * pxPerSec, width: (brace.endSec - brace.startSec) * pxPerSec }}
-                    onDoubleClick={onLoopWhole}
+                    title="Click to cancel the looped section and loop the whole piece"
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      onLoopWhole?.()
+                    }}
                     data-testid="loop-brace-part"
                     data-lit={loopEnabled}
                     data-from={Math.round(brace.startSec * 1000) / 1000}
@@ -3353,7 +3360,7 @@ export default function Timeline({
                     'Loop brace',
                     infoText(
                       brace
-                        ? `The grey brace along the top of the ruler is the whole piece, ${lengthWords}, and the lit one inside it is the part the loop comes round on (${shortcutLabel('loop.toggle')} with something selected puts it there, and a double-click on it loops the whole piece again).`
+                        ? `The grey brace along the top of the ruler is the whole piece, ${lengthWords}, and the lit one inside it is the part the loop comes round on (${shortcutLabel('loop.toggle')} with something selected puts it there, and a click on it loops the whole piece again).`
                         : `The brace along the top of the ruler is the loop: the whole piece, ${lengthWords}. It is lit while the loop is on (${shortcutLabel('loop.toggle')}). With a stroke or a part selected, ${shortcutLabel('loop.toggle')} puts a brace around that alone.`,
                       `Drag its end to make the piece longer or shorter, in steps of ${barWords(byTempo)}. Held at the edge of the pane, the drag runs on. Shorter cuts the piece off at the new end: what starts past it goes and a stroke over it is cut, and one undo brings it all back.`,
                       byTempo

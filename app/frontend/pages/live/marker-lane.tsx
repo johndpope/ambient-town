@@ -1,9 +1,10 @@
-import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 
 import { infoProps, infoText } from '@kieranklaassen/live-mix/react'
 
 import { keyLine, keysLine } from './info-keys'
 import { formatShortcutKeys, isMacPlatform, shortcutKeys } from './keymap'
+import { MarkerSectionPopover, type MarkerSectionContext } from './marker-section-popover'
 import {
   MARKER_JUMPS,
   MARKER_NAME_MAX,
@@ -43,6 +44,8 @@ export interface TimelineMarkers {
   onMoveEnd: () => void
   /** The name typed for a marker; null when the typing was given up. */
   onRename: (markerId: string, name: string | null) => void
+  /** Optional MCP & Song-Harness context: enables the disclosure chevron and section popover. */
+  sectionContext?: MarkerSectionContext
 }
 
 /** What a marker says when it is pointed at. */
@@ -81,9 +84,21 @@ export function MarkerLane({
   onMoveStart,
   onMoveEnd,
   onRename,
+  sectionContext,
 }: TimelineMarkers) {
   const laneRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<DragState | null>(null)
+  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null)
+
+  // Clear popover if its marker was removed or enters rename mode.
+  useEffect(() => {
+    if (!expandedId) return
+    if (!list.some((marker) => marker.id === expandedId) || renamingId === expandedId) {
+      setExpandedId(null)
+      setAnchorRect(null)
+    }
+  }, [list, expandedId, renamingId])
 
   // A marker taken away while it is held (an undo took back its setting, say),
   // or one whose name is now typed where it stood, has no button left for the
@@ -193,14 +208,14 @@ export function MarkerLane({
             />
           )
         }
-        return (
+        const buttonEl = (
           <button
-            key={marker.id}
+            key={sectionContext ? undefined : marker.id}
             type="button"
             // A marker's own keys are the field's: it is selected, not focused.
             tabIndex={-1}
-            className={`al-marker ${selected ? 'al-marker--selected' : ''}`}
-            style={{ left, '--al-marker-at': left } as CSSProperties}
+            className={`al-marker ${sectionContext ? 'al-marker--in-group' : ''} ${selected ? 'al-marker--selected' : ''}`}
+            style={sectionContext ? undefined : ({ left, '--al-marker-at': left } as CSSProperties)}
             onPointerDown={(event) => press(event, marker)}
             onPointerMove={drag}
             onPointerUp={(event) => release(event, marker)}
@@ -238,7 +253,73 @@ export function MarkerLane({
             <span className="truncate">{markerLabel(marker, number)}</span>
           </button>
         )
+        if (!sectionContext) return buttonEl
+        const isExpanded = expandedId === marker.id
+        return (
+          <div
+            key={marker.id}
+            className="al-marker-group"
+            style={{ left, '--al-marker-at': left } as CSSProperties}
+          >
+            {buttonEl}
+            <button
+              type="button"
+              tabIndex={-1}
+              className={`al-marker-disclosure ${isExpanded ? 'al-marker-disclosure--open' : ''}`}
+              aria-expanded={isExpanded}
+              aria-label={
+                marker.name !== ''
+                  ? `Inspect section ${number}, ${marker.name}`
+                  : `Inspect section ${number}`
+              }
+              title={`Inspect section ${number} with MCP & Song-Harness`}
+              data-testid={`marker-disclosure-${number}`}
+              data-marker-disclosure="true"
+              onPointerDown={(event) => event.stopPropagation()}
+              onDoubleClick={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation()
+                if (isExpanded) {
+                  setExpandedId(null)
+                  setAnchorRect(null)
+                } else {
+                  setExpandedId(marker.id)
+                  setAnchorRect(event.currentTarget.getBoundingClientRect())
+                }
+              }}
+              {...infoProps(
+                `Section ${number} context`,
+                'Opens the section panel for this marker span with its active tracks, loop/listen tools, 4-gate audit, stem recommender, variation minting, and MCP context handoff.',
+              )}
+            >
+              <svg viewBox="0 0 6 6" className="h-1.5 w-1.5 shrink-0" aria-hidden="true">
+                <path d="M1.5 0.5 L4.8 3 L1.5 5.5 Z" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        )
       })}
+      {sectionContext && expandedId && anchorRect && (() => {
+        const idx = list.findIndex((m) => m.id === expandedId)
+        if (idx < 0) return null
+        const expandedMarker = list[idx]
+        const next = list[idx + 1]
+        const endSec = next ? next.sec : LOOP_LENGTH_SEC
+        return (
+          <MarkerSectionPopover
+            marker={expandedMarker}
+            markerNumber={idx + 1}
+            startSec={expandedMarker.sec}
+            endSec={endSec}
+            anchorRect={anchorRect}
+            context={sectionContext}
+            onClose={() => {
+              setExpandedId(null)
+              setAnchorRect(null)
+            }}
+          />
+        )
+      })()}
     </div>
   )
 }

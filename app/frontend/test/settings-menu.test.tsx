@@ -136,6 +136,7 @@ const DOWNLOAD: DesktopApp = { url: '/download' }
 const COMMANDS = {
   claudeCode: 'claude mcp add --scope user ambient-live -- node /app/bridge/stdio.mjs',
   codex: 'codex mcp add ambient-live -- node /app/bridge/stdio.mjs',
+  antigravity: 'agy mcp add ambient-live -- node /app/bridge/stdio.mjs',
 }
 
 function setup({
@@ -357,7 +358,7 @@ describe('SettingsMenu', () => {
     expect(info(125)).not.toContain('starts again')
   })
 
-  it('offers the nine schemes as radios and stays open while they are tried', () => {
+  it('offers the ten schemes as radios and stays open while they are tried', () => {
     const { toggle, onSchemeChange } = setup()
     fireEvent.click(toggle)
     const group = screen.getByRole('radiogroup', { name: 'Colour scheme' })
@@ -402,7 +403,7 @@ describe('SettingsMenu', () => {
     press('ArrowRight')
     expect(document.activeElement).toBe(screen.getByTestId('scheme-water'))
     // The grid's cells are walked in reading order, row after row.
-    for (const scheme of ['dusk', 'night', 'sand', 'groovebox', 'chalk', 'mist']) {
+    for (const scheme of ['dusk', 'night', 'sand', 'groovebox', 'chalk', 'mist', 'iris']) {
       press('ArrowRight')
       expect(document.activeElement).toBe(screen.getByTestId(`scheme-${scheme}`))
     }
@@ -415,7 +416,7 @@ describe('SettingsMenu', () => {
     press('Tab', true)
     expect(document.activeElement).toBe(screen.getByTestId('settings-close'))
     press('Tab', true)
-    expect(document.activeElement).toBe(screen.getByTestId('scheme-mist'))
+    expect(document.activeElement).toBe(screen.getByTestId('scheme-iris'))
   })
 
   it('lists its sections down the left, shows the rows of one, and goes from one to the next with the arrows', () => {
@@ -1383,6 +1384,7 @@ describe('SettingsMenu, outside agent', () => {
     fireEvent.click(toggle)
     expect(screen.queryByTestId('outside-agent-copy-claude-code')).toBeNull()
     expect(screen.queryByTestId('outside-agent-copy-codex')).toBeNull()
+    expect(screen.queryByTestId('outside-agent-copy-antigravity')).toBeNull()
   })
 
   it('copies the line that connects Claude Code or Codex, and says so', async () => {
@@ -1402,6 +1404,9 @@ describe('SettingsMenu, outside agent', () => {
 
       fireEvent.click(screen.getByTestId('outside-agent-copy-codex'))
       expect(writeText).toHaveBeenLastCalledWith(COMMANDS.codex)
+
+      fireEvent.click(screen.getByTestId('outside-agent-copy-antigravity'))
+      expect(writeText).toHaveBeenLastCalledWith(COMMANDS.antigravity)
     } finally {
       vi.unstubAllGlobals()
     }

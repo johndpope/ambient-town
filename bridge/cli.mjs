@@ -78,6 +78,7 @@ In the app: Settings, Outside agent, On. (The desktop app runs its own bridge an
 Connect an agent:
   Claude Code   ${commands.claudeCode}
   Codex         ${commands.codex}
+  Antigravity   ${commands.antigravity}
   Over HTTP     ${commands.http}
 `)
 announced = true

@@ -130,7 +130,7 @@ describe('loopsAround', () => {
 describe('loopNote', () => {
   it('says how long the loop is, around what, that the rest stays, and the way back', () => {
     expect(loopNote({ fromSec: 6, toSec: 10, of: '"Rain"' }, { startSec: 6, endSec: 10 })).toBe(
-      'Looping 4 s around "Rain". The rest of the piece stays where it is, unheard while the loop is on. A double-click on the brace loops the whole piece again.',
+      'Looping 4 s around "Rain". The rest of the piece stays where it is, unheard while the loop is on. A click on the brace loops the whole piece again.',
     )
     // The length is the brace's, which a short selection is made longer than.
     expect(loopNote({ fromSec: 8, toSec: 8.05, of: 'the selected part' }, { startSec: 8, endSec: 8.25 })).toBe(

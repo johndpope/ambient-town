@@ -97,7 +97,7 @@ describe('Loop in the menu of a stroke', () => {
     expect(info()?.title).toBe('Loop selection')
     expect(info()?.text).toMatch(/^Puts the loop brace around this stroke, from its start to its end, and switches the loop on/)
     expect(info()?.text).toContain('Nothing is taken off the field')
-    expect(info()?.text).toContain('A double-click on the brace, on the ruler, loops the whole piece again')
+    expect(info()?.text).toContain('A click on the brace, on the ruler, loops the whole piece again')
     expect(info()?.text).toMatch(/One undo step/)
   })
 

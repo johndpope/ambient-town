@@ -141,7 +141,7 @@ describe('useAgent: the agent window', () => {
     const server = { available: false, model: 'claude-test' }
     const page = setup({ server })
     expect(page.model).toMatchObject({
-      open: false,
+      open: true,
       server,
       entries: [],
       busy: false,
@@ -706,28 +706,30 @@ describe('useAgent: the agent window', () => {
 })
 
 describe('useAgent: open and closed', () => {
-  it('is closed until it has been opened, and remembers which it was', () => {
+  it('is open by default, and remembers when it is closed or opened', () => {
     const storage = memoryStorage()
     const first = setup({ storage })
-    expect(first.model.open).toBe(false)
-
-    act(() => first.model.setOpen(true))
     expect(first.model.open).toBe(true)
-    expect(storage.getItem(AGENT_WINDOW_KEY)).toBe('open')
+
+    act(() => first.model.setOpen(false))
+    expect(first.model.open).toBe(false)
+    expect(storage.getItem(AGENT_WINDOW_KEY)).toBe('closed')
     first.unmount()
 
     const second = setup({ storage })
-    expect(second.model.open).toBe(true)
-    act(() => second.model.setOpen(false))
     expect(second.model.open).toBe(false)
-    expect(storage.getItem(AGENT_WINDOW_KEY)).toBe('closed')
+    act(() => second.model.setOpen(true))
+    expect(second.model.open).toBe(true)
+    expect(storage.getItem(AGENT_WINDOW_KEY)).toBe('open')
     second.unmount()
 
-    expect(setup({ storage }).model.open).toBe(false)
+    expect(setup({ storage }).model.open).toBe(true)
   })
 
   it('opens and closes without storage, and with storage that refuses', () => {
     const none = setup({ storage: null })
+    expect(none.model.open).toBe(true)
+    act(() => none.model.setOpen(false))
     expect(none.model.open).toBe(false)
     act(() => none.model.setOpen(true))
     expect(none.model.open).toBe(true)
@@ -743,6 +745,8 @@ describe('useAgent: open and closed', () => {
       removeItem: () => {},
     }
     const refused = setup({ storage: blocked })
+    expect(refused.model.open).toBe(true)
+    act(() => refused.model.setOpen(false))
     expect(refused.model.open).toBe(false)
     act(() => refused.model.setOpen(true))
     expect(refused.model.open).toBe(true)

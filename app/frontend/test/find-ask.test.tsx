@@ -12,6 +12,7 @@
 
 import { useState, useSyncExternalStore } from 'react'
 
+import type { StorageLike } from '@kieranklaassen/live-mix'
 import { resolveInfo } from '@kieranklaassen/live-mix/react'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -86,9 +87,11 @@ interface HarnessProps {
   expose: (agent: Agent, findAsk: FindAsk) => void
 }
 
+const closedStorage: StorageLike = { getItem: () => 'closed', setItem: () => {}, removeItem: () => {} }
+
 /** The live page, as far as Find's way to the agent is concerned: the agent, Find, and the status bar. */
 function Harness({ page, server, send, expose }: HarnessProps) {
-  const agent = useAgent({ server, storage: null, send })
+  const agent = useAgent({ server, storage: closedStorage, send })
   agent.pageRef.current = page
   // The page renders again on every change to the piece.
   useSyncExternalStore(

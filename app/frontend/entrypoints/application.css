@@ -140,6 +140,11 @@
   --color-al-key-black: #3a4552;
 }
 
+.workstation-shell[data-lm-theme='iris'] {
+  --color-al-key-white: #e4e6ea;
+  --color-al-key-black: #191a1b;
+}
+
 /* The workstation is dense at every width: one row of the module per cell,
    where swiss-grid would step up to 48px/72px cells on wider screens.
    Unlayered for the same reason as the palette. */
@@ -744,6 +749,249 @@
   .al-marker--selected:hover {
     background: var(--lm-accent-soft);
     color: var(--lm-accent);
+  }
+
+  .al-marker-group {
+    position: absolute;
+    inset-block: 0;
+    display: inline-flex;
+    align-items: stretch;
+    max-inline-size: min(116px, max(32px, 100% - var(--al-marker-at, 0%)));
+    border-inline-start: 1px solid var(--lm-muted);
+  }
+
+  .al-marker--in-group {
+    position: relative;
+    inset-block: auto;
+    min-inline-size: 0;
+    max-inline-size: 96px;
+    border-inline-start: 0;
+  }
+
+  .al-marker-disclosure {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 14px;
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--lm-muted);
+    cursor: pointer;
+  }
+
+  .al-marker-disclosure:hover {
+    background: var(--lm-accent-soft);
+    color: var(--lm-text);
+  }
+
+  .al-marker-disclosure svg {
+    transition: transform 120ms ease;
+  }
+
+  .al-marker-disclosure--open {
+    background: var(--lm-accent-soft);
+    color: var(--lm-accent);
+  }
+
+  .al-marker-disclosure--open svg {
+    transform: rotate(90deg);
+  }
+
+  .al-marker-popover {
+    position: fixed;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    border: 1px solid var(--lm-border, #3e4743);
+    background: var(--lm-panel, #222725);
+    color: var(--lm-text, #e5ebe8);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    font-family: var(--font-mono);
+  }
+
+  .al-mp-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--lm-border, #3e4743);
+    background: var(--lm-head, #1b201e);
+  }
+
+  .al-mp-section {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--lm-border, #3e4743);
+  }
+
+  .al-mp-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .al-mp-tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 112px;
+    overflow-y: auto;
+  }
+
+  .al-mp-track-row,
+  .al-mp-rec-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
+    background: var(--lm-sunken, #171b19);
+    border: 1px solid var(--lm-line, #323a36);
+  }
+
+  .al-mp-track-row > :first-child {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .al-mp-recs {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 2px;
+  }
+
+  .al-mp-audit {
+    padding: 4px 5px;
+    background: var(--lm-sunken, #171b19);
+    border: 1px solid var(--lm-line, #323a36);
+  }
+
+  .al-mp-readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 3px 5px;
+    background: var(--lm-sunken, #171b19);
+    border: 1px solid var(--lm-line, #323a36);
+    font-size: 9px;
+    color: var(--lm-muted, #9aa6a1);
+  }
+
+  .al-mp-btn {
+    padding: 3px 6px;
+    border: 1px solid var(--lm-border, #3e4743);
+    background: var(--lm-bg, #1a1f1d);
+    color: var(--lm-text, #e5ebe8);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  .al-mp-btn:hover:not(:disabled) {
+    border-color: var(--lm-accent, #6fe0c2);
+    color: var(--lm-accent, #6fe0c2);
+  }
+
+  .al-mp-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .al-mp-btn--on,
+  .al-mp-btn--accent {
+    border-color: var(--lm-accent, #6fe0c2);
+    background: var(--lm-accent-soft, rgba(111, 224, 194, 0.14));
+    color: var(--lm-accent, #6fe0c2);
+  }
+
+  .al-mp-mini {
+    padding: 1px 4px;
+    border: 1px solid var(--lm-border, #3e4743);
+    background: var(--lm-bg, #1a1f1d);
+    color: var(--lm-muted, #9aa6a1);
+    font-family: var(--font-mono);
+    font-size: 8px;
+    line-height: 1.3;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .al-mp-mini:hover {
+    border-color: var(--lm-accent, #6fe0c2);
+    color: var(--lm-text, #e5ebe8);
+  }
+
+  .al-mp-mini--on {
+    border-color: var(--lm-accent, #6fe0c2);
+    background: var(--lm-accent-soft, rgba(111, 224, 194, 0.14));
+    color: var(--lm-accent, #6fe0c2);
+  }
+
+  .al-mp-iconbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--lm-border, #3e4743);
+    background: transparent;
+    color: var(--lm-muted, #9aa6a1);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .al-mp-iconbtn:hover {
+    border-color: var(--lm-accent, #6fe0c2);
+    color: var(--lm-text, #e5ebe8);
+  }
+
+  .al-mp-chip {
+    padding: 1px 5px;
+    border: 1px solid var(--lm-border, #3e4743);
+    background: var(--lm-sunken, #171b19);
+    color: var(--lm-muted, #9aa6a1);
+    font-family: var(--font-mono);
+    font-size: 8px;
+    cursor: pointer;
+  }
+
+  .al-mp-chip:hover {
+    border-color: var(--lm-accent, #6fe0c2);
+    color: var(--lm-accent, #6fe0c2);
+  }
+
+  .al-mp-input {
+    width: 100%;
+    padding: 3px 6px;
+    border: 1px solid var(--lm-border, #3e4743);
+    background: var(--lm-bg, #1a1f1d);
+    color: var(--lm-text, #e5ebe8);
+    font-family: var(--font-mono);
+    font-size: 9px;
+  }
+
+  .al-mp-input:focus {
+    outline: none;
+    border-color: var(--lm-accent, #6fe0c2);
+  }
+
+  .al-mp-status {
+    padding: 4px 8px;
+    border-top: 1px solid var(--lm-border, #3e4743);
+    background: var(--lm-sunken, #171b19);
+    font-size: 9px;
   }
 
   .al-marker-name {
@@ -6484,7 +6732,8 @@ html.al-number-dragging * {
 }
 
 .workstation-shell[data-lm-theme='dusk'],
-.workstation-shell[data-lm-theme='night'] {
+.workstation-shell[data-lm-theme='night'],
+.workstation-shell[data-lm-theme='iris'] {
   --al-kind-share: 62%;
 }
 

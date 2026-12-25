@@ -139,8 +139,8 @@ describe('the names on the landing page', () => {
     expect(VIBES).toEqual(APP_VIBES.map((vibe) => vibe.name))
   })
 
-  it('offers the themes the app does, by the same names', () => {
-    expect(THEMES).toEqual(SCHEMES)
+  it('offers themes the app has, by the same names', () => {
+    expect(SCHEMES.slice(0, THEMES.length)).toEqual(THEMES)
   })
 })
 

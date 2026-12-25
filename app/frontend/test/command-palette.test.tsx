@@ -650,6 +650,7 @@ describe('usePaletteCommands', () => {
       'Theme: groovebox',
       'Theme: chalk',
       'Theme: mist',
+      'Theme: iris',
       'Effects and instruments: studio',
       'Effects and instruments: flat',
       'Tempo: 120 bpm',

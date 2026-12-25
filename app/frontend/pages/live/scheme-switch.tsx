@@ -12,6 +12,7 @@ export const SCHEMES = [
   { scheme: 'groovebox', label: 'Groovebox' },
   { scheme: 'chalk', label: 'Chalk' },
   { scheme: 'mist', label: 'Mist' },
+  { scheme: 'iris', label: 'Iris' },
 ] as const
 
 export type Scheme = (typeof SCHEMES)[number]['scheme']
@@ -29,6 +30,7 @@ const SCHEME_INFO: Record<Scheme, string> = {
   groovebox: 'Draws the whole page like a hardware groovebox: a warm grey body, black ink and an orange accent.',
   chalk: 'Draws the whole page white, with black ink and one blue accent.',
   mist: 'Draws the whole page light and cool: slate ink on off-white, with a lavender accent.',
+  iris: 'Draws the whole page near black, in blue-black charcoal with hairline borders and a lavender accent.',
 }
 export const SCHEME_STORAGE_KEY = 'ambient-live.scheme'
 
@@ -66,7 +68,7 @@ export default function SchemeSwitch({ scheme, onSchemeChange, className = '' }:
       className={`grid grid-cols-3 ${className}`}
       role="radiogroup"
       aria-label="Colour scheme"
-      {...infoProps('Colour scheme', 'Nine sets of colours for the whole page, four dark and five light. The lit one is in use.')}
+      {...infoProps('Colour scheme', 'Ten sets of colours for the whole page, five dark and five light. The lit one is in use.')}
     >
       {SCHEMES.map((entry) => (
         <button

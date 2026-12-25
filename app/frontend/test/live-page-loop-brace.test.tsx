@@ -144,7 +144,7 @@ describe('the page and the loop brace', () => {
     expect(one('loop-brace')?.dataset.lit).toBe('false')
     expect(shaded()).toEqual(['before', 'after'])
     expect(one('loop-note')?.textContent).toBe(
-      'Looping 4 s around "Rain". The rest of the piece stays where it is, unheard while the loop is on. A double-click on the brace loops the whole piece again.',
+      'Looping 4 s around "Rain". The rest of the piece stays where it is, unheard while the loop is on. A click on the brace loops the whole piece again.',
     )
     // Nothing was deleted, on the field or in the piece the browser keeps, which has the brace with it.
     expect([...onField()].sort()).toEqual(['a', 'b', 'c'])
@@ -217,12 +217,12 @@ describe('the page and the loop brace', () => {
     await until(() => expect(part()).toEqual({ lit: true, from: 2, to: 24 }))
   }, 60_000)
 
-  it('loops the whole piece again on a double-click on the brace, as one step of undo', async () => {
+  it('loops the whole piece again on a click on the brace, as one step of undo', async () => {
     await open()
     await click('a')
     await loop()
     await until(() => expect(part()).toEqual({ lit: true, from: 2, to: 6 }))
-    await act(async () => void fireEvent.doubleClick(one('loop-brace-part')!))
+    await act(async () => void fireEvent.click(one('loop-brace-part')!))
     await until(() => expect(part()).toBeNull())
     expect(one('loop-brace')?.dataset.lit).toBe('true')
     expect(shaded()).toEqual([])

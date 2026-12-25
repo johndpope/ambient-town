@@ -129,6 +129,7 @@ const TRANSPORT = {
   set_loop: HERE,
   set_loop_brace: HERE,
   set_length: HERE,
+  insert_bars: HERE,
   // The note is this station's own, and extending the piece is an edit like its length.
   answer_loop_offer: HERE,
   // How the piece is read and its time signature are edits, set up as its length is; the grid is this station's own view.

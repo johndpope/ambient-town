@@ -23,6 +23,7 @@ import {
 import { TAPE_MAX_DRIFT, clampTapeSpeed, tapeCents } from '@/audio/tape'
 import { lanePositionSec } from '@/pages/live/lane-playheads'
 import { answerLoopOffer } from '@/pages/live/loop-offer'
+import { MARKER_MAX, MARKER_NAME_MAX, markerByNumber } from '@/pages/live/markers'
 import { strokeSoundsNow } from '@/pages/live/stroke-passes'
 import {
   BEAT_SEC,
@@ -327,7 +328,7 @@ export const transportTools: AgentTool[] = [
   {
     name: 'set_loop_brace',
     title: 'Loop a part of the piece',
-    description: `Puts the loop brace around a part of the piece and switches the loop on, so the timeline comes round on that stretch alone: Loop Selection (Mod+L with a stroke, several, or a part of one selected; Loop in a stroke's menu). Nothing is taken off the field. What lies outside the brace stays where it is and is not heard while the loop is on; a stroke that lies across an end of the brace is heard up to that end, or from it. Give the two times (fromSec and toSec), or strokeIds for the stretch from where the first of those strokes starts to where the last ends: never by what is selected. whole: true takes the brace off, and the loop is the whole piece again (a double-click on the brace; Find, Loop the whole piece). The brace is no shorter than ${BRACE_SHORTEST_SEC} s and is held inside the piece; around the whole piece it is no brace. It is kept in beats, so it stays on its bars when the tempo changes, and is saved with the piece. While it plays: seek and a click outside the brace land on its start, each time round counts as a pass, Repeats (set_realign) waits, since every sound comes round with the brace, and strokes do not age. The click and the chord loop count from the brace's start. Export, publish and save take the whole piece, whatever the brace is around. set_loop off plays the whole piece through once and leaves the brace where it is. One undo step, which puts the brace and the loop's switch back as they were. Call it with nothing to read the brace.`,
+    description: `Puts the loop brace around a part of the piece and switches the loop on, so the timeline comes round on that stretch alone: Loop Selection (Mod+L with a stroke, several, or a part of one selected; Loop in a stroke's menu). Nothing is taken off the field. What lies outside the brace stays where it is and is not heard while the loop is on; a stroke that lies across an end of the brace is heard up to that end, or from it. Give the two times (fromSec and toSec), or strokeIds for the stretch from where the first of those strokes starts to where the last ends: never by what is selected. whole: true takes the brace off, and the loop is the whole piece again (a click on the brace; Find, Loop the whole piece). The brace is no shorter than ${BRACE_SHORTEST_SEC} s and is held inside the piece; around the whole piece it is no brace. It is kept in beats, so it stays on its bars when the tempo changes, and is saved with the piece. While it plays: seek and a click outside the brace land on its start, each time round counts as a pass, Repeats (set_realign) waits, since every sound comes round with the brace, and strokes do not age. The click and the chord loop count from the brace's start. Export, publish and save take the whole piece, whatever the brace is around. set_loop off plays the whole piece through once and leaves the brace where it is. One undo step, which puts the brace and the loop's switch back as they were. Call it with nothing to read the brace.`,
     area: 'transport',
     input: object({
       fromSec: number('Where the loop starts, in seconds on the timeline.', { minimum: 0, maximum: MAX_LOOP_LENGTH_SEC }),
@@ -395,6 +396,95 @@ export const transportTools: AgentTool[] = [
       if (args.bars !== undefined) host.arrangement.setBars(args.bars)
       await host.settle()
       return { ...transportOf(host), strokes: host.arrangement.strokes.length }
+    },
+  },
+  {
+    name: 'insert_bars',
+    title: 'Insert bars',
+    description: `Inserts empty bars into the piece in one undo step: extends the piece, shifts every stroke and marker at or after the insertion point forward, optionally stretches strokes that cross the insertion point (crossing: "extend"), and optionally places a named marker at the start of the new bars (markerName). Give at most one of atSec, atBar (1-based), or afterMarker (end of that marker's section); omitted, bars are appended at the end of the piece.`,
+    area: 'transport',
+    input: object(
+      {
+        bars: integer('How many empty bars to insert.', { minimum: 1, maximum: MAX_BARS * 4 }),
+        atSec: number('Insert at this time in seconds.', { minimum: 0, maximum: MAX_LOOP_LENGTH_SEC }),
+        atBar: integer('Insert at the start of this 1-based bar number.', { minimum: 1, maximum: MAX_BARS * 4 + 1 }),
+        afterMarker: integer('Insert right at the end of this marker\'s section (1-based marker number).', { minimum: 1, maximum: MARKER_MAX }),
+        crossing: choice('What to do with strokes that start before and continue past the insertion point. Default "keep".', ['keep', 'extend']),
+        markerName: string('Optional name for a new marker placed at the start of the inserted bars.', { maxLength: MARKER_NAME_MAX }),
+      },
+      ['bars'],
+    ),
+    run: async (
+      args: {
+        bars: number
+        atSec?: number
+        atBar?: number
+        afterMarker?: number
+        crossing?: 'keep' | 'extend'
+        markerName?: string
+      },
+      host,
+    ) => {
+      const places = [
+        args.atSec !== undefined,
+        args.atBar !== undefined,
+        args.afterMarker !== undefined,
+      ].filter(Boolean).length
+      if (places > 1) fail('Give at most one of atSec, atBar, or afterMarker.')
+
+      const currentBars = host.arrangement.bars
+      const barBeats = barBeatsOf(host.arrangement.time.signature)
+      const most = maxBars(barBeats)
+      if (!Number.isInteger(args.bars) || args.bars < 1) {
+        fail(`bars must be a whole number of at least 1: got ${args.bars}.`)
+      }
+      if (currentBars + args.bars > most) {
+        fail(`Cannot insert ${args.bars} bars: ${currentBars} + ${args.bars} would be past the ${most} bars a piece in ${signatureLabel(host.arrangement.time.signature)} can be.`)
+      }
+
+      const barSec = host.arrangement.bpm > 0 ? (60 / host.arrangement.bpm) * barBeats : 0
+      let atSec = LOOP_LENGTH_SEC
+      if (args.afterMarker !== undefined) {
+        const markers = host.arrangement.snapshot.markers
+        const found = markerByNumber(markers, args.afterMarker)
+        if (!found) {
+          fail(`There is no marker ${args.afterMarker}: there ${markers.length === 1 ? 'is 1 marker' : `are ${markers.length} markers`}.`)
+        }
+        const next = markers[args.afterMarker]
+        atSec = next ? next.sec : LOOP_LENGTH_SEC
+      } else if (args.atBar !== undefined) {
+        if (args.atBar > currentBars + 1) {
+          fail(`atBar ${args.atBar} is past the end of the piece (${currentBars} bars).`)
+        }
+        atSec = (args.atBar - 1) * barSec
+      } else if (args.atSec !== undefined) {
+        if (args.atSec > LOOP_LENGTH_SEC + 1e-6) {
+          fail(`atSec ${args.atSec} is past the end of the piece (${round(LOOP_LENGTH_SEC, 2)} s).`)
+        }
+        atSec = args.atSec
+      }
+
+      const res = host.arrangement.insertBars({
+        atSec,
+        bars: args.bars,
+        crossing: args.crossing ?? 'keep',
+        ...(args.markerName !== undefined ? { markerName: args.markerName } : {}),
+      })
+      if (!res) {
+        fail(`Could not insert ${args.bars} bars at ${round(atSec, 2)} s.`)
+      }
+      await host.settle()
+      return {
+        ...transportOf(host),
+        insertedBars: res.insertedBars,
+        atSec: round(res.atSec, 3),
+        deltaSec: round(res.deltaSec, 3),
+        shiftedStrokes: res.shiftedStrokes,
+        extendedStrokes: res.extendedStrokes,
+        shiftedMarkers: res.shiftedMarkers,
+        ...(res.addedMarker ? { addedMarker: { positionSec: round(res.addedMarker.sec, 3), name: res.addedMarker.name } } : {}),
+        strokes: host.arrangement.strokes.length,
+      }
     },
   },
   {

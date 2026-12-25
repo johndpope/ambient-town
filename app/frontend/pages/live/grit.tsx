@@ -71,6 +71,7 @@ export const SURFACES: Record<Scheme, Surface> = {
   groovebox: { sheet: { image: PAPER_TILE, size: 320, strength: 0.07 }, grain: 0.09 },
   chalk: { sheet: { image: PAPER_TILE, size: 320, strength: 0.06 }, grain: 0.03 },
   mist: { sheet: { image: tile(480, WASH_SHADE), size: 480, strength: 0.07 }, grain: 0.035 },
+  iris: { grain: 0.04 },
 }
 
 /** The grit of a theme, over everything in the shell and under no pointer. */

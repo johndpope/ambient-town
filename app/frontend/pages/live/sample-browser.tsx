@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type FormEvent, type ReactNode } from 'react'
+import type { AgentHost } from '@/agent/host'
 import { useHoverPlay } from './hover-play'
 import { FooterNote, FooterTitle, GroupHeader, KindChips, ListFooter, LOADED_ROW, Matched, MoreRow, PlayCell, ProgressLine, SearchRow, StarCell, countOf, scopeInUse, scopeRows, scopeStateInfo, useDoublePress, useFolds, useListKeys, type ListScope, type PreviewModeProps, type ScopeChip } from './browser-list'
 import { LIBRARY_UNAVAILABLE, type AccountLibrary } from './account-library'
@@ -7,6 +8,7 @@ import { familyHueClass, soundKindLabel } from './family-hue'
 import { soundCanMove } from './stroke-pass-marks'
 import { TAG_COLOUR_LABELS, coloursAmong, hasColour, tagDots, tagsInShort, tagsLine, type TagColour } from './file-tags'
 import { addFolderInfo, folderInfo, folderLabel, folderLine, keepFolds, localTabInfo, localTree, storedFolds, type LocalFolderView, type LocalFoldersPane, type TreeRow } from './local-folders'
+import NewmanMintDrawer from './newman-mint-drawer'
 import { NO_FAULTS, type SampleFaults } from './sample-faults'
 import { sampleKey } from './pick-prefs'
 import { queryWords, searchRows } from './pick-search'
@@ -311,6 +313,8 @@ interface SampleBrowserProps extends PreviewModeProps, PreviewVolumeProps {
   /** Why each sample that could not be read has no audio: its row says it cannot be read, and why. */
   sampleFaults?: SampleFaults
   className?: string
+  /** Live in-page agent host getter so Auto-Arrange can load verified blueprints straight onto the timeline. */
+  agentHost?: (() => AgentHost | null) | null
   style?: CSSProperties
   children?: ReactNode
 }
@@ -401,10 +405,11 @@ export function initialBrowserView(samples: readonly SampleItem[], factorySample
   return { mode: 'samples', tab: samples.length === 0 && factorySamples.length > 0 ? 'factory' : 'library' }
 }
 
-export default function SampleBrowser({ remote = null, samples, library, factorySamples = NO_FACTORY_SAMPLES, soundPacks = SOUND_PACKS, onFetchSoundPacks = loadSoundPacks, madeSamples, generate, make, makeReady = false, onDeleteMade, madeInUse, view, onViewChange, takes, takesInUse = NO_TAKES_IN_USE, onDeleteTake, onSaveTake, takesPersistent = true, presets, chains, effects, visuals, localSamples, localFolders, enabled, playingSampleId, readingSampleId = null, onPlay, onStop, playingFrom = STARTED_AT_ITS_START, onPlayFrom, previewPosition = NO_POSITION, brushSampleId, onPickBrush, onOpenChain, onRowMenu, onLayAcross, layNote = null, onGrab, onDragChange, brushColours, inPiece, sampleInfo, sampleFaults = NO_FAULTS, previewMode = false, onPreviewModeChange, previewVolume = DEFAULT_PREVIEW_VOLUME_DB, onPreviewVolumeChange, className = '', style, children }: SampleBrowserProps) {
+export default function SampleBrowser({ remote = null, samples, library, factorySamples = NO_FACTORY_SAMPLES, soundPacks = SOUND_PACKS, onFetchSoundPacks = loadSoundPacks, madeSamples, generate, make, makeReady = false, onDeleteMade, madeInUse, view, onViewChange, takes, takesInUse = NO_TAKES_IN_USE, onDeleteTake, onSaveTake, takesPersistent = true, presets, chains, effects, visuals, localSamples, localFolders, enabled, playingSampleId, readingSampleId = null, onPlay, onStop, playingFrom = STARTED_AT_ITS_START, onPlayFrom, previewPosition = NO_POSITION, brushSampleId, onPickBrush, onOpenChain, onRowMenu, onLayAcross, layNote = null, onGrab, onDragChange, brushColours, inPiece, sampleInfo, sampleFaults = NO_FAULTS, previewMode = false, onPreviewModeChange, previewVolume = DEFAULT_PREVIEW_VOLUME_DB, onPreviewVolumeChange, agentHost = null, className = '', style, children }: SampleBrowserProps) {
   const list = useRef<HTMLDivElement>(null)
   const madeWays = { make: make !== undefined && makeReady, generate: generate !== undefined }
   const fileInput = useRef<HTMLInputElement>(null)
+  const [mintOpen, setMintOpen] = useState(false)
   const localFileInput = useRef<HTMLInputElement>(null)
   const [ownView, setOwnView] = useState<BrowserView>(() => initialBrowserView(samples, factorySamples))
   const { mode, tab } = view ?? ownView
@@ -930,8 +935,12 @@ export default function SampleBrowser({ remote = null, samples, library, factory
                 <PlainAction onClick={() => void addLocalFolder()} disabled={localFolders.busy} data-testid="add-local-folder" {...infoProps(localFolders.way === 'file-input' ? 'Add files' : 'Add folder', localFolders.busy ? 'A folder is being added. Its audio files are listed when it has been read.' : addFolderInfo(localFolders.way, localFolders.kept))}>
                   {localFolders.busy ? 'Adding…' : localFolders.way === 'file-input' ? 'Add files' : 'Add folder'}
                 </PlainAction>
+                <PlainAction onClick={() => setMintOpen((v) => !v)} data-testid="mint-stem-toggle" {...infoProps('Mint stem', 'Generates a copyright-clean ABC-Remixer + VSL Special Edition stem on the fly (with VSL room mixer perspective) and reloads this Local folder.')}>
+                  {mintOpen ? 'Mint stem ▴' : 'Mint stem ▾'}
+                </PlainAction>
                 {!localFolders.kept && <Hint className="al-head__folder" data-testid="local-folders-kept" {...infoProps('Not kept', localFolders.way === 'file-input' ? 'This browser hands the page the files of a folder and not the folder, so there is nothing to keep: what is added here is listed until the page closes. The desktop app, and a browser with a folder picker, keep a folder listed.' : 'This browser has refused the page its storage, so a folder added here is listed until the page closes.')}>Listed until the page closes</Hint>}
               </div>
+              {mintOpen && <NewmanMintDrawer open={mintOpen} agentHost={agentHost} onClose={() => setMintOpen(false)} onMinted={() => { for (const f of localFolders.folders) if (f.kind === 'added') localFolders.look(f.id) }} />}
               <input ref={localFileInput} type="file" accept="audio/*" multiple className="hidden" data-testid="local-file-input" {...infoProps('Add files', 'The file picker of this computer, which the button above opens.')} {...({ webkitdirectory: '', directory: '' } as Record<string, string>)} onChange={(e) => { if (e.target.files && e.target.files.length > 0) { localFolders.addFiles(Array.from(e.target.files)); setTab('local') } e.target.value = '' }} />
               {localFolders.note && <Hint className="al-head__line al-head__line--alarm" role="alert" data-testid="local-folders-note">{localFolders.note}</Hint>}
             </div>

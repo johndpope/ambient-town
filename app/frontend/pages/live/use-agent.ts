@@ -160,9 +160,9 @@ const MAX_ENTRIES = 400
 
 function readOpen(storage: StorageLike | null): boolean {
   try {
-    return storage?.getItem(AGENT_WINDOW_KEY) === 'open'
+    return storage?.getItem(AGENT_WINDOW_KEY) !== 'closed'
   } catch {
-    return false
+    return true
   }
 }
 
@@ -232,7 +232,7 @@ export function useAgent({ server, storage, send }: UseAgentOptions): Agent {
       try {
         storage?.setItem(AGENT_WINDOW_KEY, next ? 'open' : 'closed')
       } catch {
-        // Storage is full or blocked: the window opens closed next time.
+        // Storage is full or blocked: the window opens as default next time.
       }
     },
     [storage],

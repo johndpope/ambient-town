@@ -75,7 +75,7 @@ export function loopsAround(
 }
 
 /** The way back, as every line about a brace says it. */
-export const LOOP_WHOLE_HOW = 'A double-click on the brace loops the whole piece again'
+export const LOOP_WHOLE_HOW = 'A click on the brace loops the whole piece again'
 
 /** What a brace put around a selection did, for the line that passes. */
 export function loopNote(span: LoopSpan, brace: LoopBrace | null): string {

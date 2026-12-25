@@ -15,7 +15,7 @@ steps are to come, so there is no total.
 
 <!-- summary:start -->
 
-513 things a person can do: 500 an agent can do too, through 249 tools, and 13 only a person can.
+514 things a person can do: 501 an agent can do too, through 250 tools, and 13 only a person can.
 
 <!-- summary:end -->
 
@@ -694,9 +694,10 @@ message.
 | Zoom the timeline in and out, and scroll along it | The row over the field, zoom at its end; + and -; W for the whole loop; Mod+wheel; wheel or trackpad; on a touch screen two fingers on the field, pinched or moved together, and one finger dragged across the open field | `set_timeline_view` | The agent sets the zoom. It does not scroll: with follow on, seek brings a place into view. |
 | Loop on or off | Header transport, Play, Loop; Mod+L with nothing selected, or pressed again on what the loop is already around | `set_loop` | Saved with the piece, and an undo step. With a loop brace around a part of the piece, on is the loop around that part and off plays the whole piece through once. |
 | Loop a part of the piece: put the loop brace around a stroke, several strokes, or a selected part of one | Mod+L with it selected; a right-click on a stroke, Loop; Find, Loop the selection | `set_loop_brace` | fromSec and toSec, or strokeIds: never by what is selected. Nothing is taken off the field: what lies outside the brace is not heard while the loop is on, and export, publish and save take the whole piece. The brace is kept in beats and saved with the piece. One undo step. |
-| Loop the whole piece again | A double-click on the loop brace, on the ruler; Find, Loop the whole piece | `set_loop_brace` | whole: true. One undo step. |
+| Loop the whole piece again | A click on the loop brace, on the ruler; Find, Loop the whole piece | `set_loop_brace` | whole: true. One undo step. |
 | Make the piece longer or shorter | The end of the brace along the top of the ruler, dragged; the row over the field, Piece, Length, typed in seconds, or Bars, typed in bars, in a piece read by BPM | `set_length` | The page reads the length in seconds, or in bars in a piece read by BPM, and the tool sets it in whole bars, which is what the piece keeps. A shorter piece loses what starts past its new end, and a stroke that runs over it is cut there: one undo step. The loop, the ruler and exports run to the new end. |
 | Duplicate the loop: the piece twice as long, with every stroke painted again in its second half | The row over the field, Piece, Length, Double; Mod+D with no stroke selected; Mod+Shift+D | `set_length` | duplicate: true. Markers stay where they are. |
+| Insert empty bars anywhere in the piece, shifting downstream strokes and markers forward | Marker section popover (+8 Bars) or agent/MCP | `insert_bars` | Give atSec, atBar, or afterMarker (defaults to appending at the end). crossing: "extend" stretches strokes spanning the cut. Optionally adds markerName. One undo step. |
 | Choose how long before the piece comes round to the same place: every pass, a time, or never | The row over the field, Piece, Repeats: the list it opens | `set_realign` | Each sound then loops at a length of its own, picked from that one choice. get_state lists the lengths, where each lane is, and when they next all meet, as the bar's "meets in" does. |
 | Set a marker where the playhead is, or anywhere on the timeline | Timeline, the Set cell at the left of the marker lane; Shift+M; a double click in the lane | `set_marker` | Markers are saved with the piece and are an undo step. They are counted from the left: marker 3 is the third from the start. |
 | Send the playhead to a marker, to the next one or the one before; play from a marker | A click on a marker; the two buttons of Marker in the header transport, or , and .; a double click plays from it; a key or pad mapped to it | `go_to_marker` |  |
@@ -1226,6 +1227,7 @@ message.
 | `set_loop` | Loop on or off |  |
 | `set_loop_brace` | Loop a part of the piece |  |
 | `set_length` | Set the length |  |
+| `insert_bars` | Insert bars |  |
 | `answer_loop_offer` | Extend the loop for a long sound, or keep it |  |
 | `set_time` | Time based or BPM based; signature; grid |  |
 | `set_realign` | Choose when the piece comes round |  |

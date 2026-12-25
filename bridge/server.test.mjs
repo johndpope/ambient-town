@@ -234,6 +234,7 @@ describe('an agent and a page', () => {
       commands: {
         claudeCode: `claude mcp add --scope user ambient-live -- node ${bridge.command[1]}`,
         codex: `codex mcp add ambient-live -- node ${bridge.command[1]}`,
+        antigravity: `agy mcp add ambient-live -- node ${bridge.command[1]}`,
       },
       agents: [],
     })

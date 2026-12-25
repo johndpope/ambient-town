@@ -226,7 +226,15 @@ import {
 } from '@/audio/vibes'
 import type { PressedBy } from '@/station/wire'
 import { loopOfferFor, strokeToSound } from './loop-offer'
-import { MARKER_SAME_SEC, markersFromJson, markersToJson, type Marker } from './markers'
+import {
+  MARKER_MAX,
+  MARKER_SAME_SEC,
+  cleanMarkerName,
+  createMarkerId,
+  markersFromJson,
+  markersToJson,
+  type Marker,
+} from './markers'
 import { DEFAULT_DEPTH_AMOUNT, clampDepthAmount } from './paint-depth'
 import { channelChoice, mergeOps, splitOps, type KeptChain } from './channel-merge'
 import { automationBreakpoints, regionToClip } from './regions-to-clips'
@@ -237,6 +245,7 @@ import { cleanWay, sameWay, soundMayHaveWay, strokeWayToJson } from './stroke-wa
 import { DEFAULT_AGE_ROWS, ageStrokesBy, clampAgeRows, type AgeRows } from './stroke-age'
 import {
   applySourceDuration,
+  clipEndSec,
   clipPhaseSec,
   heldToSound,
   cropStrokes,
@@ -2330,6 +2339,112 @@ export class Arrangement {
     // What was being done goes on, as one step of its own after this one.
     this.resumeGesture(held)
     return true
+  }
+
+  /**
+   * Inserts empty bars at `atSec` in a single undo step: extends the piece,
+   * shifts every stroke and marker at or after `atSec` forward by the inserted
+   * duration, optionally stretches strokes crossing `atSec`, and optionally
+   * places a named marker at the start of the inserted space.
+   * Returns null (leaving the piece untouched) if `bars` is invalid or would
+   * exceed the piece's maximum length.
+   */
+  insertBars(options: {
+    atSec: number
+    bars: number
+    crossing?: 'keep' | 'extend'
+    markerName?: string
+  }): {
+    bars: number
+    insertedBars: number
+    atSec: number
+    deltaSec: number
+    shiftedStrokes: number
+    extendedStrokes: number
+    shiftedMarkers: number
+    addedMarker: Marker | null
+  } | null {
+    const score = this.document.score
+    const barBeats = barBeatsIn(score)
+    const from = barsOf(score)
+    const most = maxBars(barBeats)
+    const add = Math.trunc(options.bars)
+    if (!Number.isInteger(add) || add < 1 || from + add > most) return null
+
+    const bpm = tempoOf(score)
+    const oldEndSec = loopLengthAt(bpm, from, barBeats)
+    const at = Math.round(Math.max(0, Math.min(oldEndSec, options.atSec)) * 1000) / 1000
+    const nextBars = from + add
+    const newEndSec = loopLengthAt(bpm, nextBars, barBeats)
+    const deltaSec = newEndSec - oldEndSec
+    const roundMs = (sec: number) => Math.round(sec * 1000) / 1000
+
+    const held = this.suspendGesture()
+    const currentStrokes = settledStrokes(score)
+    let shiftedStrokes = 0
+    let extendedStrokes = 0
+    const nextStrokes = currentStrokes.map((stroke) => {
+      if (stroke.startSec >= at - 1e-3) {
+        shiftedStrokes += 1
+        return { ...stroke, startSec: roundMs(stroke.startSec + deltaSec) }
+      }
+      if (options.crossing === 'extend' && clipEndSec(stroke) > at + 1e-3) {
+        extendedStrokes += 1
+        return { ...stroke, durationSec: roundMs(stroke.durationSec + deltaSec) }
+      }
+      return stroke
+    })
+
+    const currentMarkers = this.markersEntry.of(score)
+    let shiftedMarkers = 0
+    const shiftedList = currentMarkers.map((marker) => {
+      if (marker.sec >= at - MARKER_SAME_SEC) {
+        shiftedMarkers += 1
+        return {
+          ...marker,
+          sec: roundMs(Math.min(newEndSec - MARKER_SAME_SEC, Math.max(0, marker.sec + deltaSec))),
+        }
+      }
+      return marker
+    })
+
+    let addedMarker: Marker | null = null
+    const nextMarkers = [...shiftedList]
+    if (options.markerName !== undefined && nextMarkers.length < MARKER_MAX) {
+      const markerSec = roundMs(Math.min(newEndSec - MARKER_SAME_SEC, Math.max(0, at)))
+      if (!nextMarkers.some((m) => Math.abs(m.sec - markerSec) <= MARKER_SAME_SEC)) {
+        addedMarker = {
+          id: createMarkerId(),
+          sec: markerSec,
+          name: cleanMarkerName(options.markerName),
+        }
+        nextMarkers.push(addedMarker)
+      }
+    }
+    nextMarkers.sort((a, b) => a.sec - b.sec)
+
+    const also: Operation[] = [
+      ...lengthOps(score, nextBars),
+      ...laneOps(score, realignOf(score), newEndSec),
+    ]
+    const wantedMarkers = markersToJson(nextMarkers)
+    if (!sameJson(markersToJson(currentMarkers), wantedMarkers)) {
+      also.push({ type: 'score.setMeta', patch: { [MARKERS_META]: { ...wantedMarkers, bpm } } })
+    }
+
+    this.commit(nextStrokes, 'Insert bars', also)
+    this.resumeGesture(held)
+
+    return {
+      bars: nextBars,
+      insertedBars: add,
+      atSec: at,
+      deltaSec: roundMs(deltaSec),
+      shiftedStrokes,
+      extendedStrokes,
+      shiftedMarkers,
+      addedMarker,
+    }
   }
 
   /**

@@ -121,6 +121,7 @@ describe('kit themes behind the schemes', () => {
     'groovebox',
     'chalk',
     'mist',
+    'iris',
   ] as const
 
   it('exports a theme per scheme, each setting every token', () => {

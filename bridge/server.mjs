@@ -307,8 +307,8 @@ export function startBridge(options = {}) {
       request.socket.setNoDelay(true)
       pages.push(page)
       // The lines that connect an agent, for the app's settings to offer; the token stays here.
-      const { claudeCode, codex } = agentCommands({ command, mcpUrl, token })
-      emit(page, 'hello', { page: page.id, version, mcpUrl, command, commands: { claudeCode, codex }, agents: agents() })
+      const { claudeCode, codex, antigravity } = agentCommands({ command, mcpUrl, token })
+      emit(page, 'hello', { page: page.id, version, mcpUrl, command, commands: { claudeCode, codex, antigravity }, agents: agents() })
       log(`page ${page.id} connected`)
       response.on('close', () => {
         pages.splice(pages.indexOf(page), 1)

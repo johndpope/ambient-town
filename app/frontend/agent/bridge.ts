@@ -38,6 +38,7 @@ export type BridgeStatus = 'off' | 'looking' | 'connected'
 export interface AgentCommands {
   claudeCode: string
   codex: string
+  antigravity?: string
 }
 
 export interface BridgeState {
@@ -108,8 +109,9 @@ function agentNames(value: unknown): string[] {
 }
 
 function agentCommands(value: unknown): AgentCommands | null {
-  const { claudeCode, codex } = (value ?? {}) as Partial<Record<keyof AgentCommands, unknown>>
-  return typeof claudeCode === 'string' && typeof codex === 'string' ? { claudeCode, codex } : null
+  const { claudeCode, codex, antigravity } = (value ?? {}) as Partial<Record<keyof AgentCommands, unknown>>
+  if (typeof claudeCode !== 'string' || typeof codex !== 'string') return null
+  return typeof antigravity === 'string' ? { claudeCode, codex, antigravity } : { claudeCode, codex }
 }
 
 function postJson(url: string, body: unknown): Promise<unknown> {

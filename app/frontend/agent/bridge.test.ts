@@ -16,6 +16,7 @@ const URL = 'http://127.0.0.1:47447'
 const COMMANDS = {
   claudeCode: 'claude mcp add --scope user ambient-live -- node /home/k/ambient-live/bridge/stdio.mjs',
   codex: 'codex mcp add ambient-live -- node /home/k/ambient-live/bridge/stdio.mjs',
+  antigravity: 'agy mcp add ambient-live -- node /home/k/ambient-live/bridge/stdio.mjs',
 }
 
 /** The bridge's event stream, as the page sees it. */
