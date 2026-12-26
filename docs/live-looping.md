@@ -18,7 +18,7 @@ nothing armed at all. It uses the same recorder and the same clock; see
 
 | Group | What it does |
 |---|---|
-| Input: the device | Which input the browser opens. Names appear once the microphone has been allowed; the choice is kept for the next visit. A device that is no longer there falls back to the default one. In the desktop app with Link on, the channels other Link programs send are listed after the hardware inputs (`Link: Main (Studio)`): see "Link Audio in" in `docs/link.md`. |
+| Input: the device | Which input the browser opens. Names appear once the microphone has been allowed; the choice is kept for the next visit. A device that is no longer there falls back to the default one. On Linux, another program's output can come in through a PipeWire virtual input (`docs/pipewire.md`). In the desktop app with Link on, the channels other Link programs send are listed after the hardware inputs (`Link: Main (Studio)`): see "Link Audio in" in `docs/link.md`. |
 | Input: Stereo / Mono / In 1 / In 2 | Stereo keeps inputs 1 and 2 left and right. Mono sums them into the middle. In 1 and In 2 take one input alone, in the middle: a mono microphone or a guitar on one socket of a stereo interface. A device with one channel is always in the middle. |
 | Level coming in | The level the device sends, before effects, level and the monitor switch, so it reads with the monitor off: a meter with its scale, a mark that holds the highest level of the last two seconds, and that peak as a number. |
 | In the mix | Level and Pan of the channel, after its effects. |

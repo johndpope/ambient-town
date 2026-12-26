@@ -42,6 +42,7 @@ import {
 import type { LoopBrace } from '@/audio/loop-brace'
 
 import DepthRuler from './depth-ruler'
+import { StrokeCopyBadge } from './stroke-copy-badge'
 import {
   fingerTapOver,
   joinFingerTap,
@@ -3520,6 +3521,15 @@ export default function Timeline({
                           />
                         )
                       })}
+                  {pxPerSec > 0 &&
+                    hover !== null &&
+                    !clipDrag.isDragging() &&
+                    (() => {
+                      const hoveredRegion = regions.find((region) => region.id === hover.clipId)
+                      return hoveredRegion ? (
+                        <StrokeCopyBadge clip={hoveredRegion} pxPerSec={pxPerSec} rowPx={rowPx} />
+                      ) : null
+                    })()}
                   {pxPerSec > 0 &&
                     tool === 'automate' &&
                     regions
