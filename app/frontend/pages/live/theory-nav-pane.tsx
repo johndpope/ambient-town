@@ -30,6 +30,7 @@ import {
 } from '@/audio/theory-engine'
 import { THEORY_PRESETS } from '@/audio/theory-presets'
 import type { ScaleLock } from '@/audio/play-tools'
+import type { TheoryDialsReadout } from './use-theory'
 
 export type TheoryPage =
   | { kind: 'root' }
@@ -48,10 +49,17 @@ export interface TheoryNavPaneProps {
   open: boolean
   state: TheoryState | null
   seed: number
+  dials: TheoryDialsReadout
+  chordsPlaying: boolean
   sounds: readonly TheoryMappedSound[]
   roleActive: Record<TheoryRole, boolean>
   onClose: () => void
+  onStartDemo: () => void
+  onToggleChordsPlaying: () => void
+  onResetMix: () => void
   onLoadPreset: (presetId: string) => void
+  onFitPieceKey: () => void
+  onRestoreAlbumKey: () => void
   onImportDirection: (raw: unknown) => void
   onClearDirection: () => void
   onSelectMode: (mode: ScaleLock) => void
@@ -88,10 +96,17 @@ export default function TheoryNavPane({
   open,
   state,
   seed,
+  dials,
+  chordsPlaying,
   sounds,
   roleActive,
   onClose,
+  onStartDemo,
+  onToggleChordsPlaying,
+  onResetMix,
   onLoadPreset,
+  onFitPieceKey,
+  onRestoreAlbumKey,
   onImportDirection,
   onClearDirection,
   onSelectMode,
@@ -287,14 +302,105 @@ export default function TheoryNavPane({
                 </div>
               )}
               {!state && (
-                <p className="m-0 text-[11px] text-al-muted">
-                  Pick a Thomas Newman preset above or drop a <code>direction_*.json</code> file to drive modal gravity, role layers, and mutations.
-                </p>
+                <div className="flex flex-col gap-2" data-testid="theory-empty-state">
+                  <button
+                    type="button"
+                    className="al-theory-btn al-theory-btn--primary"
+                    style={{ width: '100%', padding: '6px 10px', fontSize: 11 }}
+                    onClick={onStartDemo}
+                    data-testid="theory-start-demo"
+                    {...infoProps(
+                      'Start live demo',
+                      'Loads Road to Perdition fitted to your piece key, queues its first Astra progression, turns Live Chords On, and readies instant intent morphs.',
+                    )}
+                  >
+                    ▶ Start Live Demo (Road to Perdition)
+                  </button>
+                  <p className="m-0 text-[10px] leading-relaxed text-al-muted">
+                    Pick a Newman album direction below. Click <b>Sparse / Thick / Darker / Warmer</b> to morph your stems and dials live, or turn <b>Live Chords On</b> to hear modal shifts and mutations immediately.
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    {THEORY_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className="al-theory-btn"
+                        onClick={() => onLoadPreset(preset.id)}
+                        data-testid={`theory-preset-btn-${preset.id}`}
+                        {...infoProps('Load album preset', `Load ${preset.album} Astra direction JSON.`)}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
 
             {state && (
               <>
+                {/* Live Output readout */}
+                <div className="al-theory-section" data-testid="theory-live-output">
+                  <h4>
+                    <span>Live Output</span>
+                    <button
+                      type="button"
+                      className="al-theory-btn"
+                      onClick={onResetMix}
+                      data-testid="theory-reset-mix"
+                      {...infoProps('Reset mix', 'Smoothly returns all role stems and Energy/Space/Tone dials back to as-composed levels.')}
+                    >
+                      Reset Mix
+                    </button>
+                  </h4>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      className={`al-theory-btn ${chordsPlaying ? 'al-theory-btn--on' : ''}`}
+                      onClick={onToggleChordsPlaying}
+                      data-testid="theory-live-chords-toggle"
+                      {...infoProps(
+                        'Live Chords',
+                        chordsPlaying
+                          ? 'Stops the live modal chord generator playing through the Keys instrument.'
+                          : 'Starts live modal chords through the Keys instrument so mode shifts and progressions sound immediately.',
+                      )}
+                    >
+                      Live Chords: {chordsPlaying ? 'On' : 'Off'}
+                    </button>
+                    <button
+                      type="button"
+                      className="al-theory-btn"
+                      onClick={onFitPieceKey}
+                      data-testid="theory-fit-piece-key"
+                      {...infoProps('Fit piece key', 'Transposes the active Astra modes, pedal, and progressions to match your piece key.')}
+                    >
+                      Fit Piece Key
+                    </button>
+                    {state.direction.presetId && (
+                      <button
+                        type="button"
+                        className="al-theory-btn"
+                        onClick={onRestoreAlbumKey}
+                        data-testid="theory-restore-album-key"
+                        {...infoProps('Restore album key', 'Restores the original recorded key from the Astra direction JSON.')}
+                      >
+                        Album Key
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 font-mono text-[10px] text-al-muted" data-testid="theory-dials-readout">
+                    <span>Energy {dials.energy}%</span>
+                    <span>Space {dials.space}%</span>
+                    <span>Tone {dials.tone}%</span>
+                  </div>
+                  {state.lastIntentSummary && (
+                    <div className="al-theory-pill al-theory-pill--shared" style={{ whiteSpace: 'normal', lineHeight: 1.35 }} data-testid="theory-top-last-summary">
+                      {state.lastIntentSummary}
+                    </div>
+                  )}
+                </div>
+
                 {/* Modal gravity */}
                 <div className="al-theory-section">
                   <h4>

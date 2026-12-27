@@ -13,6 +13,8 @@ import {
   roleGuidanceFor,
   theoryStateFromJson,
   theoryStateToJson,
+  transposeChordSymbol,
+  transposeDirectionToRoot,
 } from './theory-direction'
 import { THEORY_PRESETS } from './theory-presets'
 
@@ -97,5 +99,15 @@ describe('theory-direction', () => {
       bassGainDeltaDb: 3,
     })
     expect(checks.some((c) => c.status === 'warn')).toBe(true)
+  })
+
+  it('transposes Astra album directions cleanly to fit piece root (Eb minor → D minor)', () => {
+    const rtp = parseAstraDirection(THEORY_PRESETS[0]!.raw, 'road-to-perdition')
+    expect(transposeChordSymbol('Ebm/Gb', -1)).toBe('Dm/F')
+    const fitted = transposeDirectionToRoot(rtp, 2) // D
+    expect(fitted.typical_modes[0]).toBe('D minor')
+    expect(fitted.typical_modes).toContain('D phrygian')
+    expect(fitted.characteristic_progressions[0]![0]).toBe('Dm/F')
+    expect(fitted.sample_anchors?.[0]?.bass_pedal_pc).toBe('F')
   })
 })

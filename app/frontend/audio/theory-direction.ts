@@ -274,6 +274,76 @@ export function pitchClassName(pc: number): string {
   return NOTE_NAMES[wrapped] ?? 'C'
 }
 
+const ASCII_PITCH_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] as const
+
+export function transposePitchName(name: string, semitones: number): string {
+  const pc = parsePitchClass(name)
+  if (pc === null) return name
+  const wrapped = (((pc + Math.round(semitones)) % 12) + 12) % 12
+  return ASCII_PITCH_NAMES[wrapped] ?? 'C'
+}
+
+export function transposeChordSymbol(symbol: string, semitones: number): string {
+  if (Math.round(semitones) % 12 === 0) return symbol
+  const transposePart = (part: string) =>
+    part.replace(/^([A-Ga-g][#b♯♭]?)/, (match) => transposePitchName(match, semitones))
+  const [rootPart, bassPart] = symbol.split('/')
+  if (bassPart !== undefined) {
+    return `${transposePart(rootPart ?? '')}/${transposePart(bassPart)}`
+  }
+  return transposePart(symbol)
+}
+
+export function transposeDirectionToRoot(
+  direction: AstraDirectionDocument,
+  targetRoot: number,
+): AstraDirectionDocument {
+  const primary =
+    parseModeLabel(direction.music_theory?.modal_system?.primary_mode ?? '') ??
+    parseModeLabel(direction.typical_modes[0] ?? '')
+  if (!primary) return direction
+  const delta = (((Math.round(targetRoot) - primary.root) % 12) + 12) % 12
+  if (delta === 0) return direction
+
+  const shiftModeLabel = (label: string) => {
+    const parsed = parseModeLabel(label)
+    if (!parsed) return label
+    const shiftedRoot = (parsed.root + delta) % 12
+    const suffix = MODE_DISPLAY[parsed.scale] ?? parsed.scale
+    return `${ASCII_PITCH_NAMES[shiftedRoot]} ${suffix}`
+  }
+
+  const nextMusicTheory = direction.music_theory
+    ? {
+        ...direction.music_theory,
+        modal_system: direction.music_theory.modal_system
+          ? {
+              ...direction.music_theory.modal_system,
+              primary_mode: direction.music_theory.modal_system.primary_mode
+                ? shiftModeLabel(direction.music_theory.modal_system.primary_mode)
+                : undefined,
+              secondary_modes: direction.music_theory.modal_system.secondary_modes?.map(shiftModeLabel),
+            }
+          : undefined,
+      }
+    : undefined
+
+  return {
+    ...direction,
+    typical_modes: direction.typical_modes.map(shiftModeLabel),
+    characteristic_progressions: direction.characteristic_progressions.map((prog) =>
+      prog.map((symbol) => transposeChordSymbol(symbol, delta)),
+    ),
+    music_theory: nextMusicTheory,
+    sample_anchors: direction.sample_anchors?.map((anchor) => ({
+      ...anchor,
+      bass_pedal_pc: anchor.bass_pedal_pc
+        ? transposePitchName(anchor.bass_pedal_pc, delta)
+        : undefined,
+    })),
+  }
+}
+
 export function parseModeLabel(label: string): { root: number; scale: ScaleId; label: string } | null {
   const clean = label.trim().replace(/♭/g, 'b').replace(/♯/g, '#')
   const match = /^([A-Ga-g][#b]?)\s+(.+)$/.exec(clean)

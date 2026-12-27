@@ -130,12 +130,12 @@ function applyTheoryBundleToDeps(
     const role = roleKey as TheoryRole
     if (active === undefined) continue
     for (const sound of byRole[role]) {
-      deps.performRig.ride(soundTrack(sound.id), active ? 1 : 0)
+      deps.performRig.ride(soundTrack(sound.id), active ? 1 : 0, { quantize: 'none', morphBars: 0.25 })
     }
   }
-  if (bundle.dials.energy !== undefined) deps.performRig.dial(ENERGY_DIAL, bundle.dials.energy)
-  if (bundle.dials.space !== undefined) deps.performRig.dial(SPACE_DIAL, bundle.dials.space)
-  if (bundle.dials.tone !== undefined) deps.performRig.dial(TONE_DIAL, bundle.dials.tone)
+  if (bundle.dials.energy !== undefined) deps.performRig.dial(ENERGY_DIAL, bundle.dials.energy, { seconds: 0.4 })
+  if (bundle.dials.space !== undefined) deps.performRig.dial(SPACE_DIAL, bundle.dials.space, { seconds: 0.4 })
+  if (bundle.dials.tone !== undefined) deps.performRig.dial(TONE_DIAL, bundle.dials.tone, { seconds: 0.4 })
 }
 
 function summarizeState(deps: TheoryHostDeps) {
@@ -151,7 +151,6 @@ function summarizeState(deps: TheoryHostDeps) {
     }
   }
   const byRole = buildRoleSounds(deps.arrangement, state)
-  const rides = deps.performRig.snapshot.rides
   const roles = THEORY_ROLES.map((role) => {
     const sounds = byRole[role]
     const active =
@@ -159,10 +158,7 @@ function summarizeState(deps: TheoryHostDeps) {
         ? state.isolatedRole
           ? state.isolatedRole === role
           : true
-        : sounds.some((s) => {
-            const ride = rides[soundTrack(s.id)]
-            return ride === undefined ? true : isIn(ride)
-          })
+        : sounds.some((s) => isIn(deps.performRig.headingOf(soundTrack(s.id))))
     return { role, active, isolated: state.isolatedRole === role, sounds }
   })
   const activeRoles = roles.filter((r) => r.active).map((r) => r.role)

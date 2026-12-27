@@ -14,6 +14,7 @@ import {
   parseAstraDirection,
   pitchClassName,
   progressionToChordSetup,
+  transposeDirectionToRoot,
   type TheoryHistoryEntry,
   type TheoryRole,
   type TheoryState,
@@ -32,14 +33,25 @@ import type { Arrangement, ArrangementSound } from './arrangement'
 import { ENERGY_DIAL, SPACE_DIAL, TONE_DIAL, isIn, soundTrack, type PerformRig } from './perform'
 import type { TheoryMappedSound } from './theory-nav-pane'
 
+export interface TheoryDialsReadout {
+  energy: number
+  space: number
+  tone: number
+}
+
 export interface UseTheoryOptions {
   arrangement: Arrangement
   theory: TheoryState | null
   sounds: readonly ArrangementSound[]
   chords: ChordSetup
+  chordsPlaying: boolean
+  onSetChordsPlaying: (playing: boolean) => void
   seed: number
   performRig: PerformRig
 }
+
+const INSTANT_RIDE = { quantize: 'none' as const, morphBars: 0.25 }
+const INSTANT_DIAL = { seconds: 0.4 }
 
 function appendHistory(
   state: TheoryState,
@@ -57,11 +69,22 @@ export function useTheory({
   theory,
   sounds,
   chords,
+  chordsPlaying,
+  onSetChordsPlaying,
   seed,
   performRig,
 }: UseTheoryOptions) {
   const [paneOpen, setPaneOpen] = useState(false)
-  const rides = useSyncExternalStore(performRig.subscribe, () => performRig.snapshot.rides)
+  const performSnap = useSyncExternalStore(performRig.subscribe, () => performRig.snapshot)
+
+  const dials: TheoryDialsReadout = useMemo(
+    () => ({
+      energy: Math.round((performSnap.dials[ENERGY_DIAL] ?? 1) * 100),
+      space: Math.round((performSnap.dials[SPACE_DIAL] ?? 0.5) * 100),
+      tone: Math.round((performSnap.dials[TONE_DIAL] ?? 0.5) * 100),
+    }),
+    [performSnap.dials],
+  )
 
   const mappedSounds: TheoryMappedSound[] = useMemo(() => {
     const overrides = theory?.roleOverrides ?? {}
@@ -71,15 +94,15 @@ export function useTheory({
         ? overrides[key]
         : undefined
       const role = override ?? inferSoundRole(sound.name)
-      const ride = rides[soundTrack(sound.sampleId)]
+      const heading = performSnap.queuedRides[soundTrack(sound.sampleId)] ?? performSnap.rides[soundTrack(sound.sampleId)]
       return {
         sampleId: sound.sampleId,
         name: sound.name,
         role,
-        isIn: ride === undefined ? true : isIn(ride),
+        isIn: heading === undefined ? true : isIn(heading),
       }
     })
-  }, [sounds, theory?.roleOverrides, rides])
+  }, [sounds, theory?.roleOverrides, performSnap.rides, performSnap.queuedRides])
 
   const roleSoundsMap = useMemo(() => {
     const out: Record<TheoryRole, number[]> = {
@@ -111,13 +134,14 @@ export function useTheory({
         out[role] = theory?.isolatedRole ? theory.isolatedRole === role : true
       } else {
         out[role] = ids.some((id) => {
-          const ride = rides[soundTrack(id)]
-          return ride === undefined ? true : isIn(ride)
+          const track = soundTrack(id)
+          const heading = performSnap.queuedRides[track] ?? performSnap.rides[track]
+          return heading === undefined ? true : isIn(heading)
         })
       }
     }
     return out
-  }, [roleSoundsMap, rides, theory?.isolatedRole])
+  }, [roleSoundsMap, performSnap.rides, performSnap.queuedRides, theory?.isolatedRole])
 
   const applyBundle = useCallback(
     (bundle: TheoryParameterBundle, baseState: TheoryState, label: string, kind: TheoryHistoryEntry['kind']) => {
@@ -134,11 +158,7 @@ export function useTheory({
           chance: chance !== undefined ? Math.max(0, Math.min(1, chance)) : prev.chance,
         }
         for (const sampleId of roleSoundsMap[role]) {
-          strokeEdits.push({
-            sampleId,
-            gainDeltaDb: gainDelta,
-            chance,
-          })
+          strokeEdits.push({ sampleId, gainDeltaDb: gainDelta, chance })
         }
       }
 
@@ -172,31 +192,96 @@ export function useTheory({
         label,
       )
 
-      // Smoothly morph WAV stems & master dials through PerformRig
+      // Smoothly morph WAV stems & master dials immediately (~0.25 bar crossfade)
       for (const [roleKey, active] of Object.entries(bundle.roleActive)) {
         const role = roleKey as TheoryRole
         if (active === undefined) continue
         for (const sampleId of roleSoundsMap[role]) {
-          performRig.ride(soundTrack(sampleId), active ? 1 : 0)
+          performRig.ride(soundTrack(sampleId), active ? 1 : 0, INSTANT_RIDE)
         }
       }
-      if (bundle.dials.energy !== undefined) performRig.dial(ENERGY_DIAL, bundle.dials.energy)
-      if (bundle.dials.space !== undefined) performRig.dial(SPACE_DIAL, bundle.dials.space)
-      if (bundle.dials.tone !== undefined) performRig.dial(TONE_DIAL, bundle.dials.tone)
+      if (bundle.dials.energy !== undefined) performRig.dial(ENERGY_DIAL, bundle.dials.energy, INSTANT_DIAL)
+      if (bundle.dials.space !== undefined) performRig.dial(SPACE_DIAL, bundle.dials.space, INSTANT_DIAL)
+      if (bundle.dials.tone !== undefined) performRig.dial(TONE_DIAL, bundle.dials.tone, INSTANT_DIAL)
     },
     [arrangement, chords, performRig, roleSoundsMap],
   )
 
   const loadPreset = useCallback(
-    (presetId: string) => {
+    (presetId: string, options?: { fitPieceKey?: boolean }) => {
       const preset = findTheoryPreset(presetId)
       if (!preset) return
-      const doc = parseAstraDirection(preset.raw, preset.id)
+      const rawDoc = parseAstraDirection(preset.raw, preset.id)
+      const doc = options?.fitPieceKey
+        ? transposeDirectionToRoot(rawDoc, arrangement.snapshot.key.root)
+        : rawDoc
       const next = createInitialTheoryState(doc, arrangement.snapshot.key)
       arrangement.applyTheoryBundle(next, { key: next.mode }, `Load ${preset.label} theory`)
     },
     [arrangement],
   )
+
+  const fitPieceKey = useCallback(() => {
+    if (!theory) return
+    const targetRoot = arrangement.snapshot.key.root
+    const doc = transposeDirectionToRoot(theory.direction, targetRoot)
+    const next = createInitialTheoryState(doc, arrangement.snapshot.key)
+    const prog = doc.characteristic_progressions[0]
+    const chordPatch = prog
+      ? progressionToChordSetup(prog, next.mode, doc.harmonic_rhythm_bars)
+      : undefined
+    arrangement.applyTheoryBundle(
+      {
+        ...next,
+        roleOverrides: theory.roleOverrides,
+        lastIntentSummary: `Fit direction to ${formatModeLabel(next.mode)}`,
+      },
+      { key: next.mode, chords: chordPatch ? { ...chords, ...chordPatch } : undefined },
+      `Fit theory to ${pitchClassName(targetRoot)}`,
+    )
+  }, [arrangement, chords, theory])
+
+  const restoreAlbumKey = useCallback(() => {
+    if (!theory?.direction.presetId) return
+    const preset = findTheoryPreset(theory.direction.presetId)
+    if (!preset) return
+    const doc = parseAstraDirection(preset.raw, preset.id)
+    const next = createInitialTheoryState(doc, arrangement.snapshot.key)
+    arrangement.applyTheoryBundle(
+      {
+        ...next,
+        roleOverrides: theory.roleOverrides,
+        lastIntentSummary: `Restored original key ${formatModeLabel(next.mode)}`,
+      },
+      { key: next.mode },
+      `Restore ${preset.label} key`,
+    )
+  }, [arrangement, theory])
+
+  const startDemo = useCallback(() => {
+    const preset = findTheoryPreset('road-to-perdition')
+    if (!preset) return
+    const rawDoc = parseAstraDirection(preset.raw, preset.id)
+    const shouldFit = arrangement.snapshot.sounds.length > 0
+    const doc = shouldFit
+      ? transposeDirectionToRoot(rawDoc, arrangement.snapshot.key.root)
+      : rawDoc
+    const next = createInitialTheoryState(doc, arrangement.snapshot.key)
+    const prog = doc.characteristic_progressions[0]
+    const chordPatch = prog
+      ? progressionToChordSetup(prog, next.mode, doc.harmonic_rhythm_bars)
+      : undefined
+    arrangement.applyTheoryBundle(
+      {
+        ...next,
+        lastIntentSummary: `Demo ready · ${formatModeLabel(next.mode)} · Live Chords On`,
+      },
+      { key: next.mode, chords: chordPatch ? { ...chords, ...chordPatch } : undefined },
+      'Start Road to Perdition theory demo',
+    )
+    onSetChordsPlaying(true)
+    setPaneOpen(true)
+  }, [arrangement, chords, onSetChordsPlaying])
 
   const importDirection = useCallback(
     (raw: unknown) => {
@@ -270,7 +355,7 @@ export function useTheory({
     (role: TheoryRole) => {
       const nextIn = !roleActive[role]
       for (const sampleId of roleSoundsMap[role]) {
-        performRig.ride(soundTrack(sampleId), nextIn ? 1 : 0)
+        performRig.ride(soundTrack(sampleId), nextIn ? 1 : 0, INSTANT_RIDE)
       }
     },
     [performRig, roleActive, roleSoundsMap],
@@ -308,6 +393,7 @@ export function useTheory({
           ...theory.roleSettings,
           [role]: { ...prev, ...patch },
         },
+        lastIntentSummary: `Tuned ${role} (${patch.gainDeltaDb !== undefined ? `${patch.gainDeltaDb >= 0 ? '+' : ''}${patch.gainDeltaDb} dB` : `${Math.round((patch.chance ?? 1) * 100)}% chance`})`,
       }
       const strokeEdits = roleSoundsMap[role].map((sampleId) => ({
         sampleId,
@@ -389,7 +475,7 @@ export function useTheory({
       )
       const next: TheoryState = {
         ...theory,
-        lastIntentSummary: `Progression → ${progression.join(' → ')}`,
+        lastIntentSummary: `Progression → ${progression.join(' → ')} (Live Chords On)`,
         history: appendHistory(theory, {
           title: 'Apply progression',
           summary: progression.join(' → '),
@@ -401,18 +487,29 @@ export function useTheory({
         { chords: { ...chords, ...patch } },
         'Apply Astra progression',
       )
+      onSetChordsPlaying(true)
     },
-    [arrangement, chords, theory],
+    [arrangement, chords, onSetChordsPlaying, theory],
   )
+
+  const resetMix = useCallback(() => {
+    performRig.reset(0.4)
+  }, [performRig])
 
   return {
     paneOpen,
     setPaneOpen,
     togglePane: () => setPaneOpen((open) => !open),
+    dials,
+    chordsPlaying,
+    toggleChordsPlaying: () => onSetChordsPlaying(!chordsPlaying),
     mappedSounds,
     roleSoundsMap,
     roleActive,
     loadPreset,
+    fitPieceKey,
+    restoreAlbumKey,
+    startDemo,
     importDirection,
     clearDirection,
     selectMode,
@@ -429,5 +526,6 @@ export function useTheory({
     rejectMutation,
     nextMutation,
     applyProgression,
+    resetMix,
   }
 }

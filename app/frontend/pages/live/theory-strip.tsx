@@ -17,6 +17,8 @@ import type { ScaleLock } from '@/audio/play-tools'
 export interface TheoryStripProps {
   state: TheoryState
   paneOpen: boolean
+  chordsPlaying: boolean
+  onToggleChordsPlaying: () => void
   onTogglePane: () => void
   onSelectMode: (mode: ScaleLock) => void
   onCyclePedal: () => void
@@ -27,6 +29,8 @@ export interface TheoryStripProps {
 export default function TheoryStrip({
   state,
   paneOpen,
+  chordsPlaying,
+  onToggleChordsPlaying,
   onTogglePane,
   onSelectMode,
   onCyclePedal,
@@ -51,7 +55,7 @@ export default function TheoryStrip({
       data-testid="theory-strip"
       {...infoProps(
         'Theory strip',
-        'Living modal gravity driven by the active Astra album direction. Switch modes, cycle the bass pedal, apply one-click intents, mutate, or open the Theory push-pop pane.',
+        'Living modal gravity driven by the active Astra album direction. Switch modes, toggle Live Chords, cycle the bass pedal, apply one-click intents, mutate, or open the Theory push-pop pane.',
       )}
     >
       <button
@@ -94,6 +98,21 @@ export default function TheoryStrip({
           </option>
         ))}
       </select>
+
+      <button
+        type="button"
+        className={`al-theory-strip__chip ${chordsPlaying ? 'al-theory-strip__chip--on' : ''}`}
+        onClick={onToggleChordsPlaying}
+        data-testid="theory-strip-chords"
+        {...infoProps(
+          'Live Chords',
+          chordsPlaying
+            ? 'Live modal chords are playing through the Keys instrument. Click to stop.'
+            : 'Start live modal chords through the Keys instrument so mode shifts and progressions sound immediately.',
+        )}
+      >
+        Chords {chordsPlaying ? 'On' : 'Off'}
+      </button>
 
       <button
         type="button"

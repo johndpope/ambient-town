@@ -1156,14 +1156,6 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
     surfaces: mapSurfaces,
     main: remotePresses.rig,
   })
-  const theory = useTheory({
-    arrangement,
-    theory: theoryState,
-    sounds,
-    chords: chordSetup,
-    seed,
-    performRig: perform.rig,
-  })
   // The sounds nothing is heard of in the performance: their strokes are drawn faint.
   const silentSounds = useMemo(
     () => new Set(perform.silent.split(' ').map(trackSound).filter((id) => id !== null)),
@@ -1366,6 +1358,16 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
     main: remotePresses.chords,
   })
   chordRootRef.current = chords.chordRoot
+  const theory = useTheory({
+    arrangement,
+    theory: theoryState,
+    sounds,
+    chords: chordSetup,
+    chordsPlaying: chords.tools.playing,
+    onSetChordsPlaying: chords.tools.onPlayingChange,
+    seed,
+    performRig: perform.rig,
+  })
   // An Ableton Push 2 or 3 plays and turns the page through the same
   // functions the agent's tools use, read off the page as it stands.
   const push = usePush({
@@ -9377,6 +9379,8 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
             <TheoryStrip
               state={theoryState}
               paneOpen={theory.paneOpen}
+              chordsPlaying={theory.chordsPlaying}
+              onToggleChordsPlaying={theory.toggleChordsPlaying}
               onTogglePane={theory.togglePane}
               onSelectMode={theory.selectMode}
               onCyclePedal={theory.cyclePedal}
@@ -9397,10 +9401,17 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
             open={theory.paneOpen && !layout.focus}
             state={theoryState}
             seed={seed}
+            dials={theory.dials}
+            chordsPlaying={theory.chordsPlaying}
             sounds={theory.mappedSounds}
             roleActive={theory.roleActive}
             onClose={() => theory.setPaneOpen(false)}
+            onStartDemo={theory.startDemo}
+            onToggleChordsPlaying={theory.toggleChordsPlaying}
+            onResetMix={theory.resetMix}
             onLoadPreset={theory.loadPreset}
+            onFitPieceKey={theory.fitPieceKey}
+            onRestoreAlbumKey={theory.restoreAlbumKey}
             onImportDirection={theory.importDirection}
             onClearDirection={theory.clearDirection}
             onSelectMode={theory.selectMode}
