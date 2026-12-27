@@ -37,6 +37,7 @@ import { stationTools } from './stations'
 import { soundcloudTools } from './soundcloud'
 import { soundTools } from './sounds'
 import { strokeTools } from './strokes'
+import { theoryTools } from './theory'
 import { transportTools } from './transport'
 import { visualTools } from './visuals'
 
@@ -66,6 +67,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
   ...playingTools,
   ...noteMakerTools,
   ...performTools,
+  ...theoryTools,
   ...ioTools,
   ...recordTools,
   ...recordMoreTools,

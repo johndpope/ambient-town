@@ -136,6 +136,7 @@ import {
   DEPTH_META,
   INSTRUMENT_META,
   KEY_META,
+  THEORY_META,
   REALIGN_META,
   MARKERS_META,
   brushLaneId,
@@ -197,6 +198,7 @@ import {
 } from '@/audio/piece-start'
 import { makerEntry, makerFrom, sameMaker } from '@/audio/note-maker'
 import { scaleLockFrom, type ScaleLock } from '@/audio/play-tools'
+import { theoryStateFromJson, theoryStateToJson, type TheoryState } from '@/audio/theory-direction'
 import { DEFAULT_REALIGN, isRealign, realignPlan, type Realign, type RealignPlan } from '@/audio/realign'
 import { isTakeSampleId } from '@/audio/takes'
 import {
@@ -1172,6 +1174,8 @@ export interface ArrangementSnapshot {
   key: ScaleLock
   /** The chord loop. */
   chords: ChordSetup
+  /** Active Astra album direction and modal-gravity theory state; null when unset. */
+  theory: TheoryState | null
   /** How much a stroke's height on the field does to its sound, 0..1. */
   depth: number
   /** How long before the piece comes round to the same place. */
@@ -1548,6 +1552,7 @@ export class Arrangement {
   private readonly makerEntry = new MetaEntry(MAKER_META, makerFrom)
   private readonly startEntry = new MetaEntry(START_META, readStart)
   private readonly chordsEntry = new MetaEntry(CHORDS_META, chordsFromJson)
+  private readonly theoryEntry = new MetaEntry(THEORY_META, theoryStateFromJson)
   private readonly markersEntry = new MetaEntry(MARKERS_META, markersFromJson)
   private readonly performEntry = new MetaEntry(PERFORM_META_KEY, normalisePerformSet)
   private readonly visualsEntry = new MetaEntry(VISUALS_META, visualsFromJson)
@@ -1643,6 +1648,7 @@ export class Arrangement {
       brace: this.braceEntry.of(score),
       key: this.keyEntry.of(score),
       chords: this.chordsEntry.of(score),
+      theory: this.theoryEntry.of(score),
       depth: depthAmountOf(score),
       realign: realignOf(score),
       meetsEverySec: meetsEverySecOf(score),
@@ -1672,6 +1678,7 @@ export class Arrangement {
       previous.brace === next.brace &&
       previous.key === next.key &&
       previous.chords === next.chords &&
+      previous.theory === next.theory &&
       previous.depth === next.depth &&
       previous.realign === next.realign &&
       previous.meetsEverySec === next.meetsEverySec &&
@@ -2122,6 +2129,59 @@ export class Arrangement {
     const next = chordsToJson(chords)
     if (sameJson(chordsToJson(this.chordsEntry.of(this.document.score)), next)) return
     this.setMeta(CHORDS_META, next, label)
+  }
+
+  /** Active Astra album direction and modal-gravity theory state, or null. */
+  get theory(): TheoryState | null {
+    return this.theoryEntry.of(this.document.score)
+  }
+
+  /** Sets or clears the theory state: one undo step. */
+  setTheory(theory: TheoryState | null, label = 'Update theory'): void {
+    const next = theoryStateToJson(theory)
+    const current = theoryStateToJson(this.theoryEntry.of(this.document.score))
+    if (sameJson(current, next)) return
+    this.step({ type: 'score.setMeta', patch: { [THEORY_META]: next } }, label)
+  }
+
+  /**
+   * Atomically writes theory state, optional key/chord shifts, and optional
+   * per-sound stroke gain/chance adjustments as a single undoable step.
+   */
+  applyTheoryBundle(
+    theory: TheoryState | null,
+    patch: {
+      key?: ScaleLock
+      chords?: ChordSetup
+      strokeEdits?: readonly { sampleId: number; gainDeltaDb?: number; chance?: number }[]
+    },
+    label: string,
+  ): void {
+    const score = this.document.score
+    const metaPatch: JsonObject = { [THEORY_META]: theoryStateToJson(theory) }
+    if (patch.key) metaPatch[KEY_META] = { root: patch.key.root, scale: patch.key.scale }
+    if (patch.chords) metaPatch[CHORDS_META] = chordsToJson(patch.chords)
+
+    const ops: Operation[] = [{ type: 'score.setMeta', patch: metaPatch }]
+    if (patch.strokeEdits && patch.strokeEdits.length > 0) {
+      const bySample = new Map<number, { gainDeltaDb?: number; chance?: number }>()
+      for (const edit of patch.strokeEdits) bySample.set(edit.sampleId, edit)
+      const current = settledStrokes(score)
+      let touched = false
+      const updated = current.map((stroke) => {
+        const edit = bySample.get(stroke.sampleId)
+        if (!edit) return stroke
+        touched = true
+        const nextGainDb =
+          edit.gainDeltaDb !== undefined
+            ? Math.max(-24, Math.min(12, stroke.gainDb + edit.gainDeltaDb))
+            : stroke.gainDb
+        const nextChance = edit.chance !== undefined ? clampChance(edit.chance) : stroke.chance
+        return { ...stroke, gainDb: nextGainDb, chance: nextChance }
+      })
+      if (touched) ops.push(...arrangementOps(score, updated, depthAmountOf(score)))
+    }
+    this.step(ops.length === 1 ? ops[0] : { type: 'batch', ops, label }, label)
   }
 
   /**

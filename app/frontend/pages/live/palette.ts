@@ -168,6 +168,7 @@ const SHORTCUT_COMMANDS: Record<CommandAction, CommandWords> = {
   'view.mixer': { title: 'Show the mixer, or put it away', group: VIEW, words: 'mix' },
   'view.fullScreen': { title: 'Full screen, or back to the window', group: VIEW, words: 'fullscreen whole display' },
   'view.perform': { title: 'Perform: scenes, dials and cues', group: VIEW, words: 'play live set scene cue dial energy' },
+  'view.theory': { title: 'Theory: Astra direction, modes and mutations', group: VIEW, words: 'theory modal gravity pedal astra direction intent mutate roles' },
   'view.browser': { title: 'Show or hide the browser', group: VIEW, words: 'samples presets' },
   'view.detail': { title: 'Fold or open the bottom bar', group: VIEW, words: 'devices detail' },
   'browser.focusFilter': { title: 'Search the browser', group: VIEW, words: 'filter samples presets' },

@@ -136,6 +136,7 @@ import {
   type AgentStation,
   type SoundEntry,
 } from './host'
+import { createTheoryHostHandlers } from './theory-host'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const libraryWasm = join(here, '../../../node_modules/@kieranklaassen/live-mix/dist/wasm')
@@ -1124,6 +1125,7 @@ export function createTestHost(options: TestHostOptions = {}): TestHost {
   }
   // Which of an export's two files goes to SoundCloud: the WAV, until MP3 is chosen.
   let uploadKind: 'wav' | 'mp3' = 'wav'
+  let theoryPaneOpen = false
 
   // SoundCloud as the page's hook keeps it, with nothing behind it: an upload
   // sends the exported file, is made as Rails would make it, and ends as `soundcloudRun` says.
@@ -3198,6 +3200,14 @@ export function createTestHost(options: TestHostOptions = {}): TestHost {
       uploadKind = format
       return true
     },
+    ...createTheoryHostHandlers({
+      arrangement,
+      performRig: perform,
+      getPaneOpen: () => theoryPaneOpen,
+      setPaneOpen: (open) => {
+        theoryPaneOpen = open
+      },
+    }),
     attach(next) {
       engine = next
       page.audio = { started: true, status: 'live', error: null }

@@ -160,6 +160,11 @@ export const BRUSH_TRIM_PARAM = 'gainDb'
 export const KEY_META = 'key'
 export const CHORDS_META = 'chords'
 /**
+ * The entry that holds the active Astra album direction and live modal-gravity
+ * theory state (`audio/theory-direction.ts`).
+ */
+export const THEORY_META = 'theory'
+/**
  * The entry that holds the field's depth: `{ amount }`, 0..1.
  * `pages/live/paint-depth.ts` says what it does.
  */

@@ -616,6 +616,17 @@ export const COVERAGE: readonly CoverageGroup[] = [
       { action: `Delete a piece of yours from ${PLACE.name}, which takes it down`, where: `${PLACE_SIDE}, Delete on a row of Your published pieces, which asks first; Cancel leaves it. On ${PLACE.name} itself, signed in: Delete under the date of a piece of your own in the list, and beside Copy link on its page, which asks first; Keep leaves it. Find, Show Publish for ${PLACE.name}`, tools: ['unpublish_piece'], note: 'Cannot be undone; the agent is told to ask first. The piece\'s page, audio or file, and covers are gone, its address stops working, and it is off the Radio. It makes room under the limits. Nobody but the account that published a piece is shown Delete on it.' },
     ],
   },
+  {
+    title: 'Theory and modal gravity',
+    rows: [
+      { action: 'Inspect active Astra album direction, modal gravity, common tones, 7 role layers, avoid checks, and mutation queue', where: 'Theory strip above the field; Status bar, Theory (Shift+T)', tools: ['get_theory_state'] },
+      { action: 'Load one of the 6 bundled Newman Astra direction_*.json presets, import/drop a custom Astra JSON, clear it, or open the right-hand push-pop Theory pane', where: 'Theory pane, Direction (Astra JSON) preset picker and Import button; drag-and-drop JSON onto the pane; Shift+T', tools: ['set_theory_direction'] },
+      { action: 'Shift modal gravity (mode including Phrygian), bass pedal, or toggle soft constraint', where: 'Theory strip mode/pedal controls; Theory pane, Modal Gravity section', tools: ['set_theory_gravity'] },
+      { action: 'Override or restore which of the 7 role layers (bed, keys, pluck, lead, bass, perc, atmosphere) a sound belongs to', where: 'Theory pane, Role Layers row › Role detail page, Mapped Sounds dropdown', tools: ['assign_theory_role'] },
+      { action: 'Apply a natural-language or button intent (density, mood, motion, isolate role) atomically across all 7 role layers', where: 'Theory strip quick intent chips; Theory pane, Intent Command input and chips', tools: ['apply_theory_intent'] },
+      { action: 'Propose, accept, reject, or cycle legal mutations grounded in the active Astra direction', where: 'Theory strip, Mutate; Theory pane, Mutation Engine card and All moves › page', tools: ['mutate_theory'] },
+    ],
+  },
 ]
 
 // The matrix as a document ---------------------------------------------------------

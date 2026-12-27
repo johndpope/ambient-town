@@ -134,7 +134,11 @@ import { isLinkInputId, linkInputId } from '@/audio/link-receive'
 import { NO_LINK_CHANNELS } from '@/audio/link-sync'
 import { onDesktopClose } from '@/audio/plugin-host'
 import AgentLine from './agent-line'
+import { createTheoryHostHandlers } from '@/agent/theory-host'
 import AgentWindow from './agent-window'
+import TheoryNavPane from './theory-nav-pane'
+import TheoryStrip from './theory-strip'
+import { useTheory } from './use-theory'
 import { AppUpdateNote, useAppUpdateNote } from './app-update-note'
 import MakeRow from './make-row'
 import type { TakeSummary } from '@/audio/take-store'
@@ -525,7 +529,7 @@ import { useWatchedFolder } from './use-watched-folder'
 import { EverySignIn } from './every-sign-in'
 import { LONG_RECORDING_BYTES, sameSamples, watchedIds, watchedSamples, type WatchedFile } from './watched-folder'
 import { useWorkstationPanes } from './use-workstation-panes'
-import { barIsNarrow, FOLDED_HEAD_ROWS, LOW_BROWSER_ROWS, paneVars, readStoredSwitch, storeSwitch } from './workstation-layout'
+import { WORKSTATION_CELL, barIsNarrow, FOLDED_HEAD_ROWS, LOW_BROWSER_ROWS, paneVars, readStoredSwitch, storeSwitch } from './workstation-layout'
 
 interface LiveProps {
   samples: SampleItem[]
@@ -737,6 +741,7 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
     brace,
     key: scale,
     chords: chordSetup,
+    theory: theoryState,
     depth,
     realign,
     meetsEverySec,
@@ -1150,6 +1155,14 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
     kindOf: kindOfSound,
     surfaces: mapSurfaces,
     main: remotePresses.rig,
+  })
+  const theory = useTheory({
+    arrangement,
+    theory: theoryState,
+    sounds,
+    chords: chordSetup,
+    seed,
+    performRig: perform.rig,
   })
   // The sounds nothing is heard of in the performance: their strokes are drawn faint.
   const silentSounds = useMemo(
@@ -5547,6 +5560,9 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
       case 'view.perform':
         togglePerform()
         return
+      case 'view.theory':
+        theory.togglePane()
+        return
       case 'view.settings':
         setSettingsOpen(true)
         return
@@ -7285,6 +7301,12 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
       setUploadKind(format)
       return true
     },
+    ...createTheoryHostHandlers({
+      arrangement,
+      performRig: perform.rig,
+      getPaneOpen: () => theory.paneOpen,
+      setPaneOpen: theory.setPaneOpen,
+    }),
   }
   agent.pageRef.current = page
 
@@ -9236,6 +9258,24 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
           >
             {byTempo && <TimeCells time={timeControls} />}
             {historyCells}
+            <button
+              type="button"
+              onClick={theory.togglePane}
+              aria-pressed={theory.paneOpen}
+              className={`al-cell px-2 ${theory.paneOpen ? 'al-cell--on' : ''}`}
+              data-testid="theory-toggle"
+              {...infoProps(
+                'Theory',
+                infoText(
+                  theory.paneOpen
+                    ? 'Hides the right-hand Theory push-pop navigation pane.'
+                    : 'Opens the right-hand Theory push-pop navigation pane: Astra album directions, 7 role layers, intent commands, and legal mutations.',
+                  keyLine('view.theory'),
+                ),
+              )}
+            >
+              Theory
+            </button>
             {macAppCell}
             {settingsCell}
           </HintedStatusBar>
@@ -9324,6 +9364,59 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
             onClose={() => setSampleMenu(null)}
           />
         )}
+        {theoryState && !layout.focus && (
+          <div
+            style={{
+              position: 'fixed',
+              top: `${Math.max(1, layout.headerRows) * WORKSTATION_CELL}px`,
+              left: `${Math.max(0, layout.timelineCol - 1) * WORKSTATION_CELL}px`,
+              right: theory.paneOpen ? 'min(340px, 100vw)' : '0px',
+              zIndex: 25,
+            }}
+          >
+            <TheoryStrip
+              state={theoryState}
+              paneOpen={theory.paneOpen}
+              onTogglePane={theory.togglePane}
+              onSelectMode={theory.selectMode}
+              onCyclePedal={theory.cyclePedal}
+              onApplyIntent={(intent) => void theory.applyIntent(intent)}
+              onMutateAccept={() => void theory.mutateAcceptTop()}
+            />
+          </div>
+        )}
+        <div
+          style={
+            {
+              '--al-theory-top': `${Math.max(1, layout.headerRows) * WORKSTATION_CELL}px`,
+              '--al-theory-bottom': `${Math.max(0, layout.statusRows) * WORKSTATION_CELL}px`,
+            } as CSSProperties
+          }
+        >
+          <TheoryNavPane
+            open={theory.paneOpen && !layout.focus}
+            state={theoryState}
+            seed={seed}
+            sounds={theory.mappedSounds}
+            roleActive={theory.roleActive}
+            onClose={() => theory.setPaneOpen(false)}
+            onLoadPreset={theory.loadPreset}
+            onImportDirection={theory.importDirection}
+            onClearDirection={theory.clearDirection}
+            onSelectMode={theory.selectMode}
+            onSelectPedal={theory.selectPedal}
+            onToggleSoftConstraint={theory.toggleSoftConstraint}
+            onToggleRoleActive={theory.toggleRoleActive}
+            onIsolateRole={theory.isolateRole}
+            onAssignSoundRole={theory.assignSoundRole}
+            onUpdateRoleSetting={theory.updateRoleSetting}
+            onApplyIntent={(intent) => void theory.applyIntent(intent)}
+            onAcceptMutation={theory.acceptMutation}
+            onRejectMutation={theory.rejectMutation}
+            onNextMutation={theory.nextMutation}
+            onApplyProgression={theory.applyProgression}
+          />
+        </div>
         <Grit scheme={scheme} />
       </main>
       </EverySignIn>

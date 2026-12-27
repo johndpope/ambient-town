@@ -1,0 +1,434 @@
+{
+  "ok": true,
+  "cached": false,
+  "scope": "album",
+  "album": "Road To Perdition - Thomas Newman",
+  "model": "openai:gpt-6.3-astra",
+  "cost_usd": 0.1509,
+  "n_sample_wavs": 3,
+  "sample_anchors": [
+    {
+      "sample": "newman_alb_0st53z7x",
+      "duration_sec": 8.0,
+      "estimated_bpm": 99.4,
+      "quarters": [
+        {
+          "quarter": 1,
+          "start_sec": 0.0,
+          "end_sec": 2.0,
+          "rms_db": -13.29,
+          "top_pitch_classes": [
+            "Eb",
+            "Bb",
+            "F#"
+          ],
+          "bass_pc": "F#",
+          "bass_share": 0.619
+        },
+        {
+          "quarter": 2,
+          "start_sec": 2.0,
+          "end_sec": 4.0,
+          "rms_db": -13.31,
+          "top_pitch_classes": [
+            "Eb",
+            "F#",
+            "A"
+          ],
+          "bass_pc": "A",
+          "bass_share": 0.423
+        },
+        {
+          "quarter": 3,
+          "start_sec": 4.0,
+          "end_sec": 6.0,
+          "rms_db": -15.01,
+          "top_pitch_classes": [
+            "Eb",
+            "A",
+            "Bb"
+          ],
+          "bass_pc": "A",
+          "bass_share": 0.646
+        },
+        {
+          "quarter": 4,
+          "start_sec": 6.0,
+          "end_sec": 8.0,
+          "rms_db": -15.23,
+          "top_pitch_classes": [
+            "F#",
+            "Bb",
+            "C#"
+          ],
+          "bass_pc": "F#",
+          "bass_share": 0.951
+        }
+      ],
+      "overall_top_pitch_classes": [
+        "Eb",
+        "F#",
+        "Bb",
+        "C#",
+        "A"
+      ],
+      "rms_span_db": 1.94,
+      "top_modes": [
+        {
+          "mode": "Eb phrygian",
+          "root_pc": 3,
+          "mode_name": "phrygian",
+          "score": 0.8773
+        },
+        {
+          "mode": "Eb minor",
+          "root_pc": 3,
+          "mode_name": "minor",
+          "score": 0.8548
+        },
+        {
+          "mode": "Eb dorian",
+          "root_pc": 3,
+          "mode_name": "dorian",
+          "score": 0.8546
+        }
+      ],
+      "bass_pedal_pc": "F#",
+      "bass_pedal_stability": 0.528,
+      "harmonic_flux": 0.1634,
+      "estimated_harmonic_rhythm_sec": 4.0,
+      "onset_density_per_sec": 4.62,
+      "texture_hint": "ostinato"
+    },
+    {
+      "sample": "newman_alb_0st53z7x",
+      "duration_sec": 8.0,
+      "estimated_bpm": 161.5,
+      "quarters": [
+        {
+          "quarter": 1,
+          "start_sec": 0.0,
+          "end_sec": 2.0,
+          "rms_db": -14.93,
+          "top_pitch_classes": [
+            "Bb",
+            "F",
+            "A"
+          ],
+          "bass_pc": "Bb",
+          "bass_share": 0.358
+        },
+        {
+          "quarter": 2,
+          "start_sec": 2.0,
+          "end_sec": 4.0,
+          "rms_db": -16.38,
+          "top_pitch_classes": [
+            "Bb",
+            "F",
+            "D"
+          ],
+          "bass_pc": "Bb",
+          "bass_share": 0.345
+        },
+        {
+          "quarter": 3,
+          "start_sec": 4.0,
+          "end_sec": 6.0,
+          "rms_db": -15.31,
+          "top_pitch_classes": [
+            "Bb",
+            "A",
+            "F"
+          ],
+          "bass_pc": "Bb",
+          "bass_share": 0.287
+        },
+        {
+          "quarter": 4,
+          "start_sec": 6.0,
+          "end_sec": 8.0,
+          "rms_db": -15.81,
+          "top_pitch_classes": [
+            "Bb",
+            "D",
+            "F"
+          ],
+          "bass_pc": "Ab",
+          "bass_share": 0.293
+        }
+      ],
+      "overall_top_pitch_classes": [
+        "Bb",
+        "F",
+        "A",
+        "Ab",
+        "D"
+      ],
+      "rms_span_db": 1.45,
+      "top_modes": [
+        {
+          "mode": "Bb mixolydian",
+          "root_pc": 10,
+          "mode_name": "mixolydian",
+          "score": 0.9141
+        },
+        {
+          "mode": "Bb major",
+          "root_pc": 10,
+          "mode_name": "major",
+          "score": 0.914
+        },
+        {
+          "mode": "Bb lydian",
+          "root_pc": 10,
+          "mode_name": "lydian",
+          "score": 0.8882
+        }
+      ],
+      "bass_pedal_pc": "Bb",
+      "bass_pedal_stability": 0.515,
+      "harmonic_flux": 0.1145,
+      "estimated_harmonic_rhythm_sec": 2.67,
+      "onset_density_per_sec": 5.62,
+      "texture_hint": "ostinato"
+    },
+    {
+      "sample": "newman_alb_0st53z7x",
+      "duration_sec": 8.0,
+      "estimated_bpm": 107.7,
+      "quarters": [
+        {
+          "quarter": 1,
+          "start_sec": 0.0,
+          "end_sec": 2.0,
+          "rms_db": -17.62,
+          "top_pitch_classes": [
+            "Bb",
+            "Ab",
+            "F"
+          ],
+          "bass_pc": "Bb",
+          "bass_share": 0.568
+        },
+        {
+          "quarter": 2,
+          "start_sec": 2.0,
+          "end_sec": 4.0,
+          "rms_db": -18.97,
+          "top_pitch_classes": [
+            "Ab",
+            "Bb",
+            "Eb"
+          ],
+          "bass_pc": "Bb",
+          "bass_share": 0.531
+        },
+        {
+          "quarter": 3,
+          "start_sec": 4.0,
+          "end_sec": 6.0,
+          "rms_db": -19.23,
+          "top_pitch_classes": [
+            "F#",
+            "E",
+            "C#"
+          ],
+          "bass_pc": "F#",
+          "bass_share": 0.401
+        },
+        {
+          "quarter": 4,
+          "start_sec": 6.0,
+          "end_sec": 8.0,
+          "rms_db": -19.23,
+          "top_pitch_classes": [
+            "Ab",
+            "F#",
+            "Eb"
+          ],
+          "bass_pc": "Ab",
+          "bass_share": 0.697
+        }
+      ],
+      "overall_top_pitch_classes": [
+        "Ab",
+        "Bb",
+        "F#",
+        "Eb",
+        "C#"
+      ],
+      "rms_span_db": 1.61,
+      "top_modes": [
+        {
+          "mode": "Ab mixolydian",
+          "root_pc": 8,
+          "mode_name": "mixolydian",
+          "score": 0.8776
+        },
+        {
+          "mode": "Ab dorian",
+          "root_pc": 8,
+          "mode_name": "dorian",
+          "score": 0.859
+        },
+        {
+          "mode": "Eb dorian",
+          "root_pc": 3,
+          "mode_name": "dorian",
+          "score": 0.8544
+        }
+      ],
+      "bass_pedal_pc": "Ab",
+      "bass_pedal_stability": 0.362,
+      "harmonic_flux": 0.4198,
+      "estimated_harmonic_rhythm_sec": 2.0,
+      "onset_density_per_sec": 8.25,
+      "texture_hint": "ostinato"
+    }
+  ],
+  "album_direction": {
+    "album": "Road To Perdition - Thomas Newman",
+    "typical_modes": [
+      "Eb minor",
+      "Eb dorian",
+      "Ab mixolydian",
+      "Bb mixolydian",
+      "Bb major",
+      "Eb phrygian"
+    ],
+    "characteristic_progressions": [
+      [
+        "Ebm/Gb",
+        "Adim",
+        "Ebm/A",
+        "Gbmaj7"
+      ],
+      [
+        "Ebm(add9)",
+        "Abadd9/Eb",
+        "Db/Eb",
+        "Ebm7"
+      ],
+      [
+        "Bbadd9",
+        "Bbmaj7",
+        "Bbsus4",
+        "Bb/Ab"
+      ],
+      [
+        "Bbsus4",
+        "Absus2/Bb",
+        "Gbadd9",
+        "Absus4"
+      ]
+    ],
+    "harmonic_rhythm_bars": 1.5,
+    "typical_dynamic_arc": {
+      "shape": "swell",
+      "fade_in": false,
+      "fade_out": true,
+      "quarter_vel_scale": [
+        0.92,
+        1.01,
+        1.06,
+        0.84
+      ]
+    },
+    "articulation_feel": "Broad, deeply connected orchestral legato with independently breathing inner voices, restrained expressive vibrato and gently weighted harmonic arrivals. Contrast the sustained string writing with quietly insistent, precisely articulated short-bow figures, light detached woodwind responses and dry, irregularly accented percussion. Preserve the distinction between surface activity and harmonic motion: a cue may be highly active internally while its tonal center remains almost motionless. Let melodic notes lean into suspensions and release late rather than articulating every harmony vertically. Maintain human bow changes, subtle ensemble staggering and soft-edged attacks even at dramatic intensity.",
+    "recommended_elements": [
+      "intimate_strings",
+      "piano",
+      "woodwinds",
+      "plucked_folk_guitar",
+      "mallets_percussion",
+      "pads_drones_atmosphere"
+    ],
+    "role_guidance": {
+      "bed": "Make divided strings the emotional and harmonic foundation. Establish a spacious lower interval beneath closely intertwined upper-middle voices, often retaining a fifth or ninth across two or more chord changes. Allow violas and second violins to carry the most consequential chromatic inflections while the outer voices remain comparatively still. Introduce soft atmospheric reinforcement only where it extends the acoustic resonance. In active cues, redistribute selected inner voices into measured short-bow repetitions while preserving a separate sustained harmonic layer.",
+      "keys": "Use felted or naturally resonant acoustic piano as an intimate harmonic witness rather than a continuous accompanist. Favor incomplete chords, isolated upper extensions, widely separated hands and quietly recurring two- or three-voice figures. Let the piano articulate a suspended second, major seventh or added ninth against an already established orchestral pedal. Leave substantial negative space and allow natural decay to overlap the strings without obscuring moving inner parts.",
+      "pluck": "Use restrained acoustic, folk-colored plucked strings as a source of fragile rhythmic identity. Build small repeating broken-interval figures around common tones, open fifths and modal neighbors. Offset selected attacks from the bowed-string pulse, occasionally omitting the expected final articulation. Keep the timbre close, dry and human, avoiding continuous strumming or a conspicuous guitar-song accompaniment pattern.",
+      "lead": "Favor a long-breathed upper-string cantilena supported or briefly answered by a solitary reed or flute-like woodwind. Shape phrases through narrow stepwise motion, expressive ascending fourths or sixths and delayed descending resolutions. Sustain the important melodic degree while the harmony underneath changes its meaning. Allow a phrase to end on the second, fifth or suspended fourth rather than routinely resolving to the tonic. In rhythmic passages, reduce the melody to a compact recurring contour that floats above the ostinato.",
+      "bass": "Treat the low strings as a structural pedal or slowly relocating tonal axis, not a continuous chord-root announcer. Hold the tonic, fifth or mediant beneath changing upper sonorities; allow occasional chromatic bass displacement to create unease without abandoning the upper common tones. Move to closely related slash-bass inversions when the phrase needs forward motion. Prefer a single resonant bass line with selective octave reinforcement and preserve silence between major structural arrivals.",
+      "perc": "Use muted low orchestral drums, dry wooden attacks, soft mallet resonance, brushed or shaken textures and occasional broad cymbal punctuation. Build tension through interlocking subdivisions and changing accent weight rather than a fixed backbeat. In lyrical material, percussion may disappear entirely; in pursuit-like material, let it clarify the internal pulse while leaving sustained harmony and melodic phrasing independent. Reserve large transients for genuine dramatic turns."
+    },
+    "avoid": [
+      "Continuous pop or rock drum-kit backbeats",
+      "Heroic brass-led thematic statements",
+      "Trailer-style impacts and oversized cinematic risers",
+      "Rigid four-chord pop loops",
+      "Persistent dominant-to-tonic functional cadences",
+      "Continuous root-position block-chord accompaniment",
+      "Dense low-register thirds and accumulated bass extensions",
+      "Unbroken virtuosic piano arpeggiation"
+    ],
+    "producer_direction": "Build the album around the tension between familial tenderness and inescapable consequence. The unifying device is a slowly changing modal harmonic field whose emotional meaning is altered by bass position, retained upper tones and small chromatic movements. Center the reference vocabulary on the connected Eb minor, Gb major, Ab modal and Bb modal regions, but transpose and reinterpret that vocabulary according to each cue's actual tonal center. The broad orchestral passages should feel suspended in time: sustained divided strings carry a grieving melodic line while the inner voices gradually change the color of the same resonant framework. The more animated passages should feel like the same music under pressure, not a different genre; preserve the pedal, modal ambiguity and economical melodic material while transferring rhythmic energy into short bows, woodwinds, plucked strings and tactile percussion. The representative excerpts suggest both relatively stationary harmonic fields and more mobile, inversion-driven writing. Accommodate both through a single principle: change the fewest voices necessary to alter the emotional meaning of the sonority. Favor transparent orchestration, audible acoustic space and controlled dynamic breadth. Let intensity arise from accumulating registral layers, suspension density, articulation and harmonic friction rather than sheer loudness. Preserve the distinction between an intimate foreground and a distant, resonant orchestral background. The final impression should be elegiac, dignified, quietly unsettling and emotionally unresolved, with moments of warmth that never completely dispel the underlying threat.",
+    "music_theory": {
+      "modal_system": {
+        "primary_mode": "Eb minor",
+        "secondary_modes": [
+          "Eb dorian",
+          "Ab mixolydian",
+          "Bb mixolydian",
+          "Bb major",
+          "Gb major"
+        ],
+        "characteristic_degrees": [
+          "1",
+          "2",
+          "b3",
+          "4",
+          "5",
+          "b6"
+        ]
+      },
+      "harmonic_syntax": {
+        "strategy": "Pedal-centered modal harmony with common-tone reinterpretation, relative-major illumination, selective parallel-mode interchange and parsimonious chromatic voice-leading. Establish each local tonic from the combined upper-register pitch hierarchy, sustained bass behavior and phrase-level resolution rather than assuming the strongest bass pitch is the chord root. Treat Eb minor as the reference minor field, with its Dorian natural sixth providing a restrained opening of the color and its Phrygian lowered second appearing selectively as an inflection rather than a compulsory scale degree. In major-centered fields, alternate the natural and flattened seventh to move between major and Mixolydian affect without requiring a dominant cadence. Use the shared pitch collection of related modal regions to pivot between centers. Permit a chromatic bass or diminished passing sonority underneath a substantially retained upper structure. Reinterpret isolated altered pitches as neighboring tones, suspensions or passing dissonances before declaring a modulation. In stable passages hold the pedal through several surface sonorities; in mobile passages allow inversion changes and stepwise bass movement while preserving at least one structurally important upper common tone.",
+        "roman_grammar": [
+          "i(add9) - IV(add9)/1 - bVII/1 - i7",
+          "i - bIIImaj7 - bVII - IV(add9)",
+          "i/ b3 - #ivdim - i/ #4 - bIIImaj7",
+          "i7 - bIIImaj7/ b7 - IV(add9) - i(add9)/5",
+          "i(add9) - iv(add9)/1 - bVImaj7 - bVII(sus4)",
+          "i(sus2) - bII/1 - i(add9)",
+          "I(add9) - Imaj7 - Isus4 - I/ b7",
+          "I - bVII/1 - v7/1 - Isus2"
+        ],
+        "cadence_style": "Predominantly modal, plagal and suspension-based. Favor IV-to-i or iv-to-i returns, bVII-to-i movement, relative-major reinterpretation and a gradual settling of upper extensions over an already sounding tonic or fifth. Allow the final harmony to retain an added ninth, unresolved second, fourth or open fifth. Use dominant-leading-tone closure sparingly and primarily at structurally decisive narrative moments. Frequently let a cadence occur through subtraction, register thinning or delayed bass arrival rather than emphatic chordal resolution.",
+        "chromatic_mediants": true
+      },
+      "chord_color_palette": [
+        "min",
+        "maj",
+        "add9",
+        "sus2",
+        "sus4",
+        "m7",
+        "maj7",
+        "m6",
+        "slash_pedal",
+        "dim"
+      ],
+      "voicing_and_voice_leading": {
+        "spacing": "pedal_over_triads",
+        "common_tone_retention": true,
+        "bass_behavior": "pedal_point",
+        "avoid_parallel_fifths": true
+      },
+      "rhythmic_and_metric_grammar": {
+        "meter": "4/4",
+        "subdivision": "Flexible half-time lyrical phrasing over a predominantly duple framework. Use legato half-note and whole-note harmonic spans in reflective cues, with independently articulated eighth-note and sixteenth-note inner figures in active cues. Permit triplet inflections, dotted gestures and occasional compound-feeling groupings without making the entire ensemble adopt a new metric identity. Interpret faster pulse estimates as potential subdivision-level activity rather than mandatory changes in the underlying dramatic tempo.",
+        "ostinato_cells": "Use compact two- to four-beat cells built from a repeated common tone, a neighboring second, a returning fifth or a broken suspended triad. Alternate even eighth-note motion with selectively doubled sixteenths, displaced accents and occasional 3+3+2 groupings. Preserve a recognizable interval contour while changing one pitch to follow the moving modal harmony. Stagger complementary instrumental cells rather than doubling every attack. In sustained passages reduce the ostinato to a barely perceptible inner oscillation, recurring piano resonance or bow-driven pulse; high measured onset density alone should not trigger a busy accompaniment.",
+        "harmonic_rhythm_bars": 1.5
+      },
+      "counterpoint_and_register_plan": {
+        "bed": "C3-G4 as the principal inner-string harmonic space, with selective expansion toward C5. Keep lower intervals relatively open and allow closer seconds, thirds and suspensions higher in the texture. Maintain two or three independently shaped inner voices, usually holding one or two common tones while another resolves by semitone or whole tone. Let a sustained middle voice bridge changes of bass and orchestration. Avoid moving the entire string section in identical chordal rhythm.",
+        "bass": "C1-B2 structural domain, with the primary resonant weight concentrated around C2-G2 and deeper reinforcement reserved for significant arrivals. Sustain a single tonal axis beneath multiple upper harmonies. Prefer tonic, fifth or mediant pedals, then stepwise or chromatically inflected inversion changes. Use contrary or oblique motion against the upper melody. Keep the lowest octave free of closely spaced harmony and avoid automatic bass rearticulation on every surface accent.",
+        "keys": "C3-G5 overall, with characteristic color tones and exposed piano resonance concentrated around C4-G5. Separate low supporting tones from upper suspended intervals. Favor sparse two- or three-voice voicings that omit already established orchestral roots or thirds. Introduce upper extensions before their underlying harmonic reinterpretation and allow their decay to become part of the counterpoint.",
+        "pluck": "G3-C6, usually concentrated in the middle register where its attack can be distinguished from bowed strings without dominating the melody. Use broken fifths, modal seconds and incomplete triadic cells. Alternate register and accent placement subtly across repetitions. Restrict simultaneous activity with bright piano attacks or upper mallets so each transient retains an identifiable acoustic source.",
+        "lead": "G4-B5 for the principal upper-string and woodwind cantilena, with occasional lower-register responses around G3-D5. Sustain melodic anchors across harmonic changes and favor stepwise departures, expressive fourths or sixths followed by compensating contrary motion, and delayed appoggiatura resolutions. Keep the highest sustained register available for emotional peaks. Use short imitative responses from a lower independent voice rather than continuous parallel harmonization.",
+        "perc": "Maintain a separated low, middle and high transient hierarchy: sparse low orchestral punctuation beneath the bass foundation, dry middle-register wooden or muted articulation supporting the ostinato, and occasional high metallic or mallet resonance extending the upper harmonic color. Use pitched percussion only where it reinforces established common tones or modal extensions. Preserve silence around lyrical attacks and avoid competing with the principal melodic contour."
+      }
+    }
+  }
+}

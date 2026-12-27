@@ -341,6 +341,12 @@ const PLAYING = {
   remove_scene: HERE,
   set_perform_options: HERE,
   reset_performance: MAIN,
+  get_theory_state: HERE,
+  set_theory_direction: HERE,
+  set_theory_gravity: HERE,
+  assign_theory_role: HERE,
+  apply_theory_intent: MAIN,
+  mutate_theory: MAIN,
 } satisfies Record<string, ToolRow>
 
 // Input, recording, Keep, export and upload are the main station's in this version. What a knob, a pad or a key is mapped to is this station's own.
@@ -635,6 +641,7 @@ const KEYS: Readonly<Record<KeyAction, PressRow>> = {
   // A pane that is switched off on a remote is still shown and put away: that is the view, and its line says where it is worked.
   'view.fullScreen': stands('set_layout'),
   'view.perform': stands('set_layout'),
+  'view.theory': 'here',
   'view.mixer': stands('set_layout'),
   'view.info': stands('set_layout'),
   'view.browser': stands('set_layout'),

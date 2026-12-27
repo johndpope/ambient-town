@@ -33,6 +33,7 @@ const EVERY_ACTION: Record<ShortcutAction, true> = {
   'view.follow': true,
   'view.fullScreen': true,
   'view.perform': true,
+  'view.theory': true,
   'view.zoomIn': true,
   'view.zoomOut': true,
   'view.zoomAll': true,
