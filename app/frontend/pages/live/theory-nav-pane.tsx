@@ -132,6 +132,7 @@ export default function TheoryNavPane({
   const [importError, setImportError] = useState<string | null>(null)
   const [mintStatus, setMintStatus] = useState<string | null>(null)
   const [mintWavUrl, setMintWavUrl] = useState<string | null>(null)
+  const [mintMidiUrl, setMintMidiUrl] = useState<string | null>(null)
   const [mintBusy, setMintBusy] = useState(false)
   const [syncStatus, setSyncStatus] = useState<string | null>(null)
   const [syncBusy, setSyncBusy] = useState(false)
@@ -812,6 +813,7 @@ export default function TheoryNavPane({
                       onClick={() => {
                         setMintBusy(true)
                         setMintWavUrl(null)
+                        setMintMidiUrl(null)
                         setMintStatus(`Minting ${roleHint.label} via KONTRA…`)
                         void requestKontraRoleMint({
                           album: state.direction.album,
@@ -829,6 +831,7 @@ export default function TheoryNavPane({
                         }).then((res) => {
                           setMintStatus(res.message)
                           setMintWavUrl(res.wavUrl ?? null)
+                          setMintMidiUrl(res.midiUrl ?? null)
                           setMintBusy(false)
                         })
                       }}
@@ -843,6 +846,17 @@ export default function TheoryNavPane({
                       <span>{mintStatus}</span>
                       {mintWavUrl && (
                         <audio controls preload="none" src={mintWavUrl} className="w-full" style={{ height: 28 }} data-testid="theory-detail-mint-audio" />
+                      )}
+                      {mintMidiUrl && (
+                        <a
+                          href={mintMidiUrl}
+                          download
+                          className="al-theory-btn text-center"
+                          data-testid="theory-detail-mint-midi"
+                          {...infoProps('Download MIDI', 'Download the uniquely generated .mid file for this minted KONTRA stem.')}
+                        >
+                          Download .mid
+                        </a>
                       )}
                     </div>
                   )}

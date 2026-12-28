@@ -54,6 +54,10 @@ export function readKontraMintUrl(): string {
   } catch {
     // storage unavailable
   }
+  const host = globalThis.location?.hostname
+  if (host && host !== 'localhost' && host !== '127.0.0.1' && host !== '::1') {
+    return `http://${host}:8799/api/theory_mint`
+  }
   return DEFAULT_KONTRA_MINT_URL
 }
 
@@ -131,6 +135,7 @@ export async function requestKontraRoleMint(req: KontraMintRequest): Promise<Kon
         bpm: req.bpm,
         n_bars: req.nBars ?? 4,
         seed: req.seed ?? 0,
+        unique: true,
         direction: req.direction,
         save_override: req.saveOverride ?? true,
       }),
