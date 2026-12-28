@@ -9417,6 +9417,7 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
             open={theory.paneOpen && !layout.focus}
             state={theoryState}
             seed={seed}
+            bpm={bpm}
             dials={theory.dials}
             chordsPlaying={theory.chordsPlaying}
             sounds={theory.mappedSounds}

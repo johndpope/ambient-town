@@ -151,6 +151,7 @@ describe('TheoryStrip and TheoryNavPane', () => {
     expect(screen.getByTestId('theory-page-root').className).toContain('--top')
     expect(screen.getByTestId('theory-dials-readout').textContent).toContain('Energy 76%')
     expect(screen.getByTestId('theory-live-chords-toggle').textContent).toContain('On')
+    expect(screen.getByTestId('theory-sync-harness')).toBeTruthy()
     expect(undescribedControls(container)).toEqual([])
 
     fireEvent.click(screen.getByTestId('theory-reset-mix'))

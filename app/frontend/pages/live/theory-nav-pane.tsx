@@ -31,7 +31,7 @@ import {
 import { THEORY_PRESETS } from '@/audio/theory-presets'
 import type { ScaleLock } from '@/audio/play-tools'
 import type { TheoryDialsReadout } from './use-theory'
-import { requestKontraRoleMint } from './theory-mint'
+import { requestKontraRoleMint, syncTheoryDirectionToHarness } from './theory-mint'
 
 export type TheoryPage =
   | { kind: 'root' }
@@ -50,6 +50,7 @@ export interface TheoryNavPaneProps {
   open: boolean
   state: TheoryState | null
   seed: number
+  bpm?: number
   dials: TheoryDialsReadout
   chordsPlaying: boolean
   sounds: readonly TheoryMappedSound[]
@@ -98,6 +99,7 @@ export default function TheoryNavPane({
   open,
   state,
   seed,
+  bpm,
   dials,
   chordsPlaying,
   sounds,
@@ -129,7 +131,10 @@ export default function TheoryNavPane({
   const [phrase, setPhrase] = useState('')
   const [importError, setImportError] = useState<string | null>(null)
   const [mintStatus, setMintStatus] = useState<string | null>(null)
+  const [mintWavUrl, setMintWavUrl] = useState<string | null>(null)
   const [mintBusy, setMintBusy] = useState(false)
+  const [syncStatus, setSyncStatus] = useState<string | null>(null)
+  const [syncBusy, setSyncBusy] = useState(false)
   const [dragOver, setDragOver] = useState(false)
   const [lastRole, setLastRole] = useState<TheoryRole>('bed')
   const fileRef = useRef<HTMLInputElement | null>(null)
@@ -358,6 +363,44 @@ export default function TheoryNavPane({
                       Reset Mix
                     </button>
                   </h4>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      className="al-theory-btn"
+                      disabled={syncBusy}
+                      onClick={() => {
+                        setSyncBusy(true)
+                        setSyncStatus('Syncing…')
+                        void syncTheoryDirectionToHarness({
+                          album: state.direction.album,
+                          mode: formatModeLabel(state.mode),
+                          pedal: pitchClassName(state.pedalPc),
+                          density: state.density,
+                          mood: state.mood,
+                          motion: state.motion,
+                          progression: state.direction.characteristic_progressions[0],
+                          bpm,
+                          seed: seed + state.mutationCursor,
+                          direction: state.direction,
+                        }).then((res) => {
+                          setSyncStatus(res.message)
+                          setSyncBusy(false)
+                        })
+                      }}
+                      data-testid="theory-sync-harness"
+                      {...infoProps(
+                        'Sync to song-harness',
+                        'Writes the active mode, pedal, density, mood, motion, progression, and register plan to song-harness (:8799) so offline and on-demand MIDI generation reflect your changes.',
+                      )}
+                    >
+                      {syncBusy ? 'Syncing…' : 'Sync → Harness'}
+                    </button>
+                  </div>
+                  {syncStatus && (
+                    <div className="text-[10px] text-al-muted" data-testid="theory-sync-status">
+                      {syncStatus}
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
@@ -768,26 +811,39 @@ export default function TheoryNavPane({
                       disabled={mintBusy}
                       onClick={() => {
                         setMintBusy(true)
+                        setMintWavUrl(null)
                         setMintStatus(`Minting ${roleHint.label} via KONTRA…`)
                         void requestKontraRoleMint({
                           album: state.direction.album,
                           role: inspectedRole,
                           mode: formatModeLabel(state.mode),
                           pedal: pitchClassName(state.pedalPc),
+                          density: state.density,
+                          mood: state.mood,
+                          motion: state.motion,
+                          progression: state.direction.characteristic_progressions[0],
+                          bpm,
+                          seed: seed + state.mutationCursor,
+                          direction: state.direction,
+                          onProgress: (msg) => setMintStatus(msg),
                         }).then((res) => {
                           setMintStatus(res.message)
+                          setMintWavUrl(res.wavUrl ?? null)
                           setMintBusy(false)
                         })
                       }}
                       data-testid="theory-detail-mint-kontra"
-                      {...infoProps('Mint via KONTRA', 'Request a fresh KONTRA stem render for this role and mode from the local song-harness server (:8799).')}
+                      {...infoProps('Mint via KONTRA', 'Syncs active theory state, composes theory-driven MIDI, and renders a fresh KONTRA stem on m4.local via song-harness (:8799).')}
                     >
                       {mintBusy ? 'Minting…' : 'Mint via KONTRA'}
                     </button>
                   </div>
                   {mintStatus && (
-                    <div className="text-[10px] text-al-muted" data-testid="theory-detail-mint-status">
-                      {mintStatus}
+                    <div className="flex flex-col gap-1 text-[10px] text-al-muted" data-testid="theory-detail-mint-status">
+                      <span>{mintStatus}</span>
+                      {mintWavUrl && (
+                        <audio controls preload="none" src={mintWavUrl} className="w-full" style={{ height: 28 }} data-testid="theory-detail-mint-audio" />
+                      )}
                     </div>
                   )}
                   <label className="flex items-center justify-between gap-2 text-[10px] text-al-muted">
