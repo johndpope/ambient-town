@@ -31,6 +31,7 @@ import {
 import { THEORY_PRESETS } from '@/audio/theory-presets'
 import type { ScaleLock } from '@/audio/play-tools'
 import type { TheoryDialsReadout } from './use-theory'
+import { requestKontraRoleMint } from './theory-mint'
 
 export type TheoryPage =
   | { kind: 'root' }
@@ -74,6 +75,7 @@ export interface TheoryNavPaneProps {
   onRejectMutation: (proposalId: string) => void
   onNextMutation: () => void
   onApplyProgression: (progression: readonly string[]) => void
+  onProposeRoleGhost: (role: TheoryRole) => void
 }
 
 function pageKey(page: TheoryPage): string {
@@ -121,10 +123,13 @@ export default function TheoryNavPane({
   onRejectMutation,
   onNextMutation,
   onApplyProgression,
+  onProposeRoleGhost,
 }: TheoryNavPaneProps) {
   const [stack, setStack] = useState<TheoryPage[]>([{ kind: 'root' }])
   const [phrase, setPhrase] = useState('')
   const [importError, setImportError] = useState<string | null>(null)
+  const [mintStatus, setMintStatus] = useState<string | null>(null)
+  const [mintBusy, setMintBusy] = useState(false)
   const [dragOver, setDragOver] = useState(false)
   const [lastRole, setLastRole] = useState<TheoryRole>('bed')
   const fileRef = useRef<HTMLInputElement | null>(null)
@@ -671,6 +676,15 @@ export default function TheoryNavPane({
                         >
                           Reject
                         </button>
+                        <button
+                          type="button"
+                          className="al-theory-btn"
+                          onClick={() => onProposeRoleGhost(topProposal.kind === 'pedal_shift' ? 'bass' : topProposal.kind === 'ostinato_drift' ? 'pluck' : 'bed')}
+                          data-testid="theory-mutation-ghost"
+                          {...infoProps('Propose ghost stroke', 'Drop a matching ghost stroke for this move onto the paint field.')}
+                        >
+                          + Ghost
+                        </button>
                       </div>
                     </div>
                   )}
@@ -739,7 +753,43 @@ export default function TheoryNavPane({
                     >
                       {state.isolatedRole === inspectedRole ? 'Release Solo' : 'Isolate'}
                     </button>
+                    <button
+                      type="button"
+                      className="al-theory-btn al-theory-btn--primary"
+                      onClick={() => onProposeRoleGhost(inspectedRole)}
+                      data-testid="theory-detail-propose-ghost"
+                      {...infoProps('Propose ghost stroke', `Place a ghost stroke for ${roleHint.label} onto the paint field in its spatial depth band.`)}
+                    >
+                      Propose Ghost Stroke
+                    </button>
+                    <button
+                      type="button"
+                      className="al-theory-btn"
+                      disabled={mintBusy}
+                      onClick={() => {
+                        setMintBusy(true)
+                        setMintStatus(`Minting ${roleHint.label} via KONTRA…`)
+                        void requestKontraRoleMint({
+                          album: state.direction.album,
+                          role: inspectedRole,
+                          mode: formatModeLabel(state.mode),
+                          pedal: pitchClassName(state.pedalPc),
+                        }).then((res) => {
+                          setMintStatus(res.message)
+                          setMintBusy(false)
+                        })
+                      }}
+                      data-testid="theory-detail-mint-kontra"
+                      {...infoProps('Mint via KONTRA', 'Request a fresh KONTRA stem render for this role and mode from the local song-harness server (:8799).')}
+                    >
+                      {mintBusy ? 'Minting…' : 'Mint via KONTRA'}
+                    </button>
                   </div>
+                  {mintStatus && (
+                    <div className="text-[10px] text-al-muted" data-testid="theory-detail-mint-status">
+                      {mintStatus}
+                    </div>
+                  )}
                   <label className="flex items-center justify-between gap-2 text-[10px] text-al-muted">
                     <span>Gain Δ ({(roleSetting.gainDeltaDb ?? 0).toFixed(1)} dB)</span>
                     <input

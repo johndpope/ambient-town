@@ -15,7 +15,7 @@ steps are to come, so there is no total.
 
 <!-- summary:start -->
 
-520 things a person can do: 507 an agent can do too, through 256 tools, and 13 only a person can.
+521 things a person can do: 508 an agent can do too, through 257 tools, and 13 only a person can.
 
 <!-- summary:end -->
 
@@ -1182,6 +1182,7 @@ message.
 | Override or restore which of the 7 role layers (bed, keys, pluck, lead, bass, perc, atmosphere) a sound belongs to | Theory pane, Role Layers row › Role detail page, Mapped Sounds dropdown | `assign_theory_role` |  |
 | Apply a natural-language or button intent (density, mood, motion, isolate role) atomically across all 7 role layers | Theory strip quick intent chips; Theory pane, Intent Command input and chips | `apply_theory_intent` |  |
 | Propose, accept, reject, or cycle legal mutations grounded in the active Astra direction | Theory strip, Mutate; Theory pane, Mutation Engine card and All moves › page | `mutate_theory` |  |
+| Propose a ghost stroke on the paint field for any of the 7 theory role layers (or from nanoKONTROL Theory mode) | Theory pane, Role detail page, Propose Ghost Stroke; Mutation card, + Ghost; nanoKONTROL Studio Theory mode Select buttons | `propose_theory_ghost` |  |
 
 <!-- matrix:end -->
 
@@ -1435,6 +1436,7 @@ message.
 | `assign_theory_role` | Assign a sound to one of the 7 role layers |  |
 | `apply_theory_intent` | Apply an intent across the 7 role layers |  |
 | `mutate_theory` | Propose, accept, reject, or cycle legal mutations |  |
+| `propose_theory_ghost` | Propose a ghost stroke for a theory role layer |  |
 
 ### Input, MIDI and export
 

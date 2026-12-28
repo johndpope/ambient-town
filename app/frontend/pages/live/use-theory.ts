@@ -31,7 +31,10 @@ import { findTheoryPreset } from '@/audio/theory-presets'
 
 import type { Arrangement, ArrangementSound } from './arrangement'
 import { ENERGY_DIAL, SPACE_DIAL, TONE_DIAL, isIn, soundTrack, type PerformRig } from './perform'
+import type { Proposals } from './proposals'
 import type { TheoryMappedSound } from './theory-nav-pane'
+import { createTheoryHostHandlers } from '@/agent/theory-host'
+import type { SoundEntry } from '@/agent/host'
 
 export interface TheoryDialsReadout {
   energy: number
@@ -48,6 +51,8 @@ export interface UseTheoryOptions {
   onSetChordsPlaying: (playing: boolean) => void
   seed: number
   performRig: PerformRig
+  proposals?: Proposals
+  getAvailableSounds?: () => readonly SoundEntry[]
 }
 
 const INSTANT_RIDE = { quantize: 'none' as const, morphBars: 0.25 }
@@ -73,6 +78,8 @@ export function useTheory({
   onSetChordsPlaying,
   seed,
   performRig,
+  proposals,
+  getAvailableSounds,
 }: UseTheoryOptions) {
   const [paneOpen, setPaneOpen] = useState(false)
   const performSnap = useSyncExternalStore(performRig.subscribe, () => performRig.snapshot)
@@ -496,6 +503,21 @@ export function useTheory({
     performRig.reset(0.4)
   }, [performRig])
 
+  const proposeRoleGhost = useCallback(
+    (role: TheoryRole) => {
+      const handler = createTheoryHostHandlers({
+        arrangement,
+        performRig,
+        getPaneOpen: () => paneOpen,
+        setPaneOpen,
+        proposals,
+        getAvailableSounds,
+      })
+      return handler.proposeTheoryGhost({ role })
+    },
+    [arrangement, performRig, paneOpen, proposals, getAvailableSounds],
+  )
+
   return {
     paneOpen,
     setPaneOpen,
@@ -527,5 +549,6 @@ export function useTheory({
     nextMutation,
     applyProgression,
     resetMix,
+    proposeRoleGhost,
   }
 }

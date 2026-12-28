@@ -1481,4 +1481,6 @@ export interface AgentHost {
   applyTheoryIntent(input: TheoryIntent): unknown
   /** Propose, accept, reject, or cycle legal mutations from the active Astra direction. */
   mutateTheory(input: { action?: 'propose' | 'accept' | 'reject' | 'next'; moveId?: string; kind?: MutationKind }): unknown
+  /** Place a ghost stroke proposal for a role layer onto the paint field using a matching local/loaded/factory sound. */
+  proposeTheoryGhost(input: { role: TheoryRole; note?: string; startSec?: number }): unknown
 }

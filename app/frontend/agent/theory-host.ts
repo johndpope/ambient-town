@@ -25,15 +25,30 @@ import {
   type TheoryIntent,
   type TheoryParameterBundle,
 } from '@/audio/theory-engine'
+import { LOOP_LENGTH_SEC } from '@/audio/tempo'
 import { THEORY_PRESETS, findTheoryPreset } from '@/audio/theory-presets'
 import type { Arrangement } from '@/pages/live/arrangement'
 import { ENERGY_DIAL, SPACE_DIAL, TONE_DIAL, isIn, soundTrack, type PerformRig } from '@/pages/live/perform'
+import type { Proposals } from '@/pages/live/proposals'
+import type { SoundEntry } from './host'
+
+export const ROLE_DEPTH_ROW: Record<TheoryRole, number> = {
+  lead: 3,
+  pluck: 7,
+  keys: 10,
+  bed: 13,
+  atmosphere: 16,
+  perc: 17,
+  bass: 20,
+}
 
 export interface TheoryHostDeps {
   arrangement: Arrangement
   performRig: PerformRig
   getPaneOpen: () => boolean
   setPaneOpen: (open: boolean) => void
+  proposals?: Proposals
+  getAvailableSounds?: () => readonly SoundEntry[]
 }
 
 function ownRoleOverride(state: TheoryState, sampleId: number): TheoryRole | undefined {
@@ -408,6 +423,117 @@ export function createTheoryHostHandlers(deps: TheoryHostDeps) {
       const advanced: TheoryState = { ...current, mutationCursor: current.mutationCursor + 1 }
       applyTheoryBundleToDeps(deps, target.bundle, advanced, `Mutate: ${target.title}`, 'mutation')
       return { accepted: target.id, title: target.title, state: summarizeState(deps) }
+    },
+
+    proposeTheoryGhost: (input: { role: TheoryRole; note?: string; startSec?: number }) => {
+      if (!deps.proposals) {
+        return { error: 'Ghost proposals are unavailable in this host.' }
+      }
+      if (deps.proposals.room <= 0) {
+        return { error: 'Proposal queue is full. Keep or drop existing ghosts first.' }
+      }
+      const state = deps.arrangement.snapshot.theory
+      const albumHint = state?.direction.album?.replace(/[^a-z0-9]/gi, '').toLowerCase() ?? ''
+      const available = deps.getAvailableSounds ? deps.getAvailableSounds() : []
+      const loaded = deps.arrangement.snapshot.sounds
+
+      const scoreSound = (name: string, source?: string): number => {
+        if (inferSoundRole(name) !== input.role) return -1
+        const lower = name.toLowerCase()
+        let s = 10
+        if (source === 'local') s += 20
+        if (lower.includes('12_album_directed_kontra_kits')) s += 30
+        if (albumHint && lower.replace(/[^a-z0-9]/g, '').includes(albumHint.slice(0, 8))) s += 15
+        if (source === 'factory') s += 5
+        return s
+      }
+
+      let chosen: { id: number; name: string; url: string; durationSec: number } | null = null
+      let bestScore = -1
+      for (const entry of available) {
+        const sc = scoreSound(entry.name, entry.source)
+        if (sc > bestScore) {
+          bestScore = sc
+          chosen = {
+            id: entry.id,
+            name: entry.name,
+            url: entry.url,
+            durationSec: entry.durationSec ?? 8,
+          }
+        }
+      }
+      if (!chosen) {
+        for (const sound of loaded) {
+          const sc = scoreSound(sound.name)
+          if (sc > bestScore) {
+            bestScore = sc
+            chosen = {
+              id: sound.sampleId,
+              name: sound.name,
+              url: sound.url,
+              durationSec: 8,
+            }
+          }
+        }
+      }
+      if (!chosen && available.length > 0) {
+        const fallback = available[0]!
+        chosen = { id: fallback.id, name: fallback.name, url: fallback.url, durationSec: fallback.durationSec ?? 8 }
+      }
+      if (!chosen && loaded.length > 0) {
+        const fallback = loaded[0]!
+        chosen = { id: fallback.sampleId, name: fallback.name, url: fallback.url, durationSec: 8 }
+      }
+      if (!chosen) {
+        return { error: `No sound available to propose for ${input.role}.` }
+      }
+
+      const existing = [
+        ...deps.arrangement.snapshot.strokes,
+        ...deps.proposals.snapshot.waiting.map((p) => p.stroke),
+      ]
+      const row = ROLE_DEPTH_ROW[input.role]
+      const defaultStart =
+        input.startSec !== undefined
+          ? Math.max(0, Math.min(LOOP_LENGTH_SEC - 1, input.startSec))
+          : (existing.filter((s) => s.row === row).length * 8) % Math.max(8, LOOP_LENGTH_SEC - 4)
+      const durationSec = Math.max(2, Math.min(chosen.durationSec || 8, LOOP_LENGTH_SEC - defaultStart))
+      const id = `theory-${input.role}-${Date.now().toString(36)}-${Math.floor(Math.random() * 1000)}`
+      const note =
+        input.note ??
+        `${input.role} ghost · ${state ? state.direction.album : 'Theory'} (${state ? formatModeLabel(state.mode) : 'modal'})`
+      const stroke = {
+        id,
+        sampleId: chosen.id,
+        name: chosen.name,
+        url: chosen.url,
+        startSec: defaultStart,
+        durationSec,
+        offsetSec: 0,
+        sourceDurationSec: durationSec,
+        fadeInSec: 0.4,
+        fadeOutSec: 0.6,
+        row,
+        rows: 2,
+        gainDb: 0,
+        muted: false,
+        reversed: false,
+        chance: state?.roleSettings[input.role]?.chance ?? 1,
+        automation: [],
+        fixedLength: false,
+      }
+      deps.proposals.propose([{ stroke, note }], 'Theory')
+      return {
+        proposed: true,
+        id,
+        role: input.role,
+        soundId: chosen.id,
+        soundName: chosen.name,
+        startSec: defaultStart,
+        durationSec,
+        row,
+        note,
+      }
     },
   }
 }

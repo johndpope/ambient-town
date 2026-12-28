@@ -3207,6 +3207,8 @@ export function createTestHost(options: TestHostOptions = {}): TestHost {
       setPaneOpen: (open) => {
         theoryPaneOpen = open
       },
+      proposals,
+      getAvailableSounds: sounds,
     }),
     attach(next) {
       engine = next

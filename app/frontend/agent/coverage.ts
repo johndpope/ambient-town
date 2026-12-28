@@ -625,6 +625,7 @@ export const COVERAGE: readonly CoverageGroup[] = [
       { action: 'Override or restore which of the 7 role layers (bed, keys, pluck, lead, bass, perc, atmosphere) a sound belongs to', where: 'Theory pane, Role Layers row › Role detail page, Mapped Sounds dropdown', tools: ['assign_theory_role'] },
       { action: 'Apply a natural-language or button intent (density, mood, motion, isolate role) atomically across all 7 role layers', where: 'Theory strip quick intent chips; Theory pane, Intent Command input and chips', tools: ['apply_theory_intent'] },
       { action: 'Propose, accept, reject, or cycle legal mutations grounded in the active Astra direction', where: 'Theory strip, Mutate; Theory pane, Mutation Engine card and All moves › page', tools: ['mutate_theory'] },
+      { action: 'Propose a ghost stroke on the paint field for any of the 7 theory role layers (or from nanoKONTROL Theory mode)', where: 'Theory pane, Role detail page, Propose Ghost Stroke; Mutation card, + Ghost; nanoKONTROL Studio Theory mode Select buttons', tools: ['propose_theory_ghost'] },
     ],
   },
 ]

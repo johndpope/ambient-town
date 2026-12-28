@@ -29,6 +29,7 @@ const DEFAULT_DIALS = { energy: 100, space: 50, tone: 50 }
 
 describe('TheoryStrip and TheoryNavPane', () => {
   afterEach(cleanup)
+
   it('renders TheoryStrip with info entries on every control and live chords toggle', () => {
     const state = sampleState()
     const onSelectMode = vi.fn()
@@ -90,6 +91,7 @@ describe('TheoryStrip and TheoryNavPane', () => {
         onRejectMutation={vi.fn()}
         onNextMutation={vi.fn()}
         onApplyProgression={vi.fn()}
+        onProposeRoleGhost={vi.fn()}
       />,
     )
     expect(undescribedControls(container)).toEqual([])
@@ -99,13 +101,14 @@ describe('TheoryStrip and TheoryNavPane', () => {
     expect(onLoadPreset).toHaveBeenCalledWith('wall-e')
   })
 
-  it('supports push-pop navigation across root, role detail, direction, mutations, and Esc', () => {
+  it('supports push-pop navigation, ghost proposals, KONTRA mint button, and Esc', () => {
     const state = sampleState()
     const onApplyIntent = vi.fn()
     const onAcceptMutation = vi.fn()
     const onAssignSoundRole = vi.fn()
     const onResetMix = vi.fn()
     const onToggleChordsPlaying = vi.fn()
+    const onProposeRoleGhost = vi.fn()
 
     const { container } = render(
       <TheoryNavPane
@@ -140,6 +143,7 @@ describe('TheoryStrip and TheoryNavPane', () => {
         onRejectMutation={vi.fn()}
         onNextMutation={vi.fn()}
         onApplyProgression={vi.fn()}
+        onProposeRoleGhost={onProposeRoleGhost}
       />,
     )
 
@@ -158,9 +162,12 @@ describe('TheoryStrip and TheoryNavPane', () => {
     expect(screen.getByTestId('theory-page-root').className).toContain('--under')
     expect(undescribedControls(container)).toEqual([])
 
-    // Reassign sound role
+    // Reassign sound role + propose ghost stroke + mint button
     fireEvent.change(screen.getByTestId('theory-sound-role-1'), { target: { value: 'atmosphere' } })
     expect(onAssignSoundRole).toHaveBeenCalledWith(1, 'atmosphere')
+    fireEvent.click(screen.getByTestId('theory-detail-propose-ghost'))
+    expect(onProposeRoleGhost).toHaveBeenCalledWith('bed')
+    expect(screen.getByTestId('theory-detail-mint-kontra')).toBeTruthy()
 
     // Pop via Esc
     fireEvent.keyDown(window, { key: 'Escape' })
@@ -180,7 +187,7 @@ describe('TheoryStrip and TheoryNavPane', () => {
     fireEvent.click(screen.getByTestId('theory-mutations-back'))
     expect(screen.getByTestId('theory-page-root').className).toContain('--top')
 
-    // Submit intent phrase & accept top mutation
+    // Submit intent phrase & accept top mutation + ghost
     fireEvent.change(screen.getByTestId('theory-intent-input'), {
       target: { value: 'thicken the bed' },
     })
@@ -188,5 +195,7 @@ describe('TheoryStrip and TheoryNavPane', () => {
     expect(onApplyIntent).toHaveBeenCalledWith({ phrase: 'thicken the bed' })
     fireEvent.click(screen.getByTestId('theory-mutation-accept'))
     expect(onAcceptMutation).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByTestId('theory-mutation-ghost'))
+    expect(onProposeRoleGhost).toHaveBeenCalledTimes(2)
   })
 })

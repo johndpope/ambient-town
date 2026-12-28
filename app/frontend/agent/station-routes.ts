@@ -347,6 +347,7 @@ const PLAYING = {
   assign_theory_role: HERE,
   apply_theory_intent: MAIN,
   mutate_theory: MAIN,
+  propose_theory_ghost: HERE,
 } satisfies Record<string, ToolRow>
 
 // Input, recording, Keep, export and upload are the main station's in this version. What a knob, a pad or a key is mapped to is this station's own.

@@ -2,7 +2,7 @@
 // read back from it. Plain values so settings persist cleanly in localStorage
 // and agent tool responses serialize straight to JSON.
 
-export const NANOKONTROL_MODES = ['mixer', 'perform', 'device'] as const
+export const NANOKONTROL_MODES = ['mixer', 'perform', 'device', 'theory'] as const
 export type NanokontrolMode = (typeof NANOKONTROL_MODES)[number]
 
 export const NANOKONTROL_SCENES = [1, 2, 3, 4, 5] as const

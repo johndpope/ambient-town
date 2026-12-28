@@ -6,7 +6,7 @@ import { THEORY_ROLES, type TheoryRole } from '@/audio/theory-direction'
 import type { MutationKind, TheoryIntent } from '@/audio/theory-engine'
 import { THEORY_PRESETS } from '@/audio/theory-presets'
 
-import { boolean, choice, fail, integer, object, string, type AgentTool } from '../tool'
+import { boolean, choice, fail, integer, number, object, string, type AgentTool } from '../tool'
 
 function asResult(value: unknown): unknown {
   if (
@@ -158,5 +158,22 @@ export const theoryTools: readonly AgentTool[] = [
       },
       host,
     ) => asResult(host.mutateTheory(args)),
+  },
+  {
+    name: 'propose_theory_ghost',
+    title: 'Propose a ghost stroke for a theory role layer',
+    description:
+      'Picks the best matching sound for one of the 7 role layers (preferring local album-kit stems, then loaded sounds, then factory sounds) and places a ghost stroke proposal in that role\'s depth band on the paint field.',
+    area: 'performing',
+    input: object(
+      {
+        role: choice('Target role layer.', [...THEORY_ROLES]),
+        note: string('Optional one-line note shown on the ghost stroke.'),
+        startSec: number('Optional start time in seconds.', { minimum: 0 }),
+      },
+      ['role'],
+    ),
+    run: (args: { role: TheoryRole; note?: string; startSec?: number }, host) =>
+      asResult(host.proposeTheoryGhost(args)),
   },
 ]

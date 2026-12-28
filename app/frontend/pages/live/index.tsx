@@ -1367,6 +1367,14 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
     onSetChordsPlaying: chords.tools.onPlayingChange,
     seed,
     performRig: perform.rig,
+    proposals,
+    getAvailableSounds: () =>
+      sounds.map((s) => ({
+        id: s.sampleId,
+        name: s.name,
+        url: s.url,
+        source: 'local' as const,
+      })),
   })
   // An Ableton Push 2 or 3 plays and turns the page through the same
   // functions the agent's tools use, read off the page as it stands.
@@ -7308,6 +7316,14 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
       performRig: perform.rig,
       getPaneOpen: () => theory.paneOpen,
       setPaneOpen: theory.setPaneOpen,
+      proposals,
+      getAvailableSounds: () =>
+        sounds.map((s) => ({
+          id: s.sampleId,
+          name: s.name,
+          url: s.url,
+          source: 'local' as const,
+        })),
     }),
   }
   agent.pageRef.current = page
@@ -9426,6 +9442,7 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
             onRejectMutation={theory.rejectMutation}
             onNextMutation={theory.nextMutation}
             onApplyProgression={theory.applyProgression}
+            onProposeRoleGhost={(role) => void theory.proposeRoleGhost(role)}
           />
         </div>
         <Grit scheme={scheme} />
