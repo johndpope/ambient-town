@@ -14,6 +14,7 @@ import type { AgentHost } from '@/agent/host'
 import { INPUT_TRACK, MASTER_REVERB, SYNTH_TRACK, inTheMix } from '@/audio/arrangement-score'
 import { STRIP_LEVEL_MAX, liveControl } from '@/audio/live-controls'
 import { BEAT_SEC, BEATS_PER_BAR, LOOP_LENGTH_SEC, MAX_BPM, MIN_BPM } from '@/audio/tempo'
+import { THEORY_ROLES, type TheoryDensity, type TheoryMood, type TheoryRole } from '@/audio/theory-direction'
 import { DEVICE_CHANNELS } from '@/pages/live/device-strip'
 import {
   addMarker,
@@ -264,6 +265,8 @@ export class NanokontrolScript {
       this.handlePerform(page, event)
     } else if (this.settingsValue.mode === 'device') {
       this.handleDevice(page, event)
+    } else if (this.settingsValue.mode === 'theory') {
+      this.handleTheory(page, event)
     } else {
       this.handleMixer(page, event)
     }
@@ -656,6 +659,73 @@ export class NanokontrolScript {
 
   // Scene 1: Perform -----------------------------------------------------------------
 
+  private handleTheory(
+    page: AgentHost,
+    event: Extract<NanokontrolEvent, { type: 'fader' | 'knob' | 'stripButton' }>,
+  ): void {
+    const theory = page.arrangement.snapshot.theory
+    if (event.strip === 7) {
+      if (event.type === 'fader') {
+        page.perform.dial(PERFORM_DIALS[0].id, clamp(event.value / 127, 0, 1), { seconds: 0.4 })
+        return
+      }
+      if (event.type === 'knob') {
+        page.perform.dial(PERFORM_DIALS[2].id, snapCenterUnit(event.value), { seconds: 0.4 })
+        return
+      }
+      if (!this.isActionPress(event.value)) return
+      if (event.kind === 'mute') {
+        page.setChordsPlaying(!page.state().chordsPlaying)
+      } else if (event.kind === 'solo') {
+        const densities: readonly TheoryDensity[] = ['sparse', 'normal', 'thick']
+        const next = densities[((theory ? densities.indexOf(theory.density) : 0) + 1) % densities.length]!
+        page.applyTheoryIntent({ density: next })
+      } else if (event.kind === 'rec') {
+        const moods: readonly TheoryMood[] = ['darker', 'warmer', 'unease', 'tenderness']
+        const next = moods[((theory ? moods.indexOf(theory.mood) : 0) + 1) % moods.length]!
+        page.applyTheoryIntent({ mood: next })
+      } else if (event.kind === 'select') {
+        page.mutateTheory({ action: 'accept' })
+      }
+      return
+    }
+
+    const role = THEORY_ROLES[event.strip]
+    if (!role || !theory) return
+    if (event.type === 'fader') {
+      const gainDeltaDb = Math.round(((event.value / 127) * 12 - 6) * 2) / 2
+      const prev = theory.roleSettings[role] ?? {}
+      page.arrangement.setTheory(
+        {
+          ...theory,
+          roleSettings: { ...theory.roleSettings, [role]: { ...prev, gainDeltaDb } },
+        },
+        `Tune ${role} gain`,
+      )
+      return
+    }
+    if (event.type === 'knob') {
+      const chance = Math.round((0.1 + (event.value / 127) * 0.9) * 20) / 20
+      const prev = theory.roleSettings[role] ?? {}
+      page.arrangement.setTheory(
+        {
+          ...theory,
+          roleSettings: { ...theory.roleSettings, [role]: { ...prev, chance } },
+        },
+        `Tune ${role} chance`,
+      )
+      return
+    }
+    if (!this.isActionPress(event.value)) return
+    if (event.kind === 'mute') {
+      page.applyTheoryIntent({ roleDelta: { [role]: 'out' } })
+    } else if (event.kind === 'solo') {
+      page.applyTheoryIntent({ isolateRole: theory.isolatedRole === role ? null : role })
+    } else if (event.kind === 'select') {
+      page.proposeTheoryGhost({ role })
+    }
+  }
+
   private handlePerform(
     page: AgentHost,
     event: Extract<NanokontrolEvent, { type: 'fader' | 'knob' | 'stripButton' }>,
@@ -853,6 +923,37 @@ export class NanokontrolScript {
         solo: false,
         rec: false,
         select: strip < devices.length && strip === activeIndex,
+      }
+    }
+
+    if (mode === 'theory') {
+      const theory = page.arrangement.snapshot.theory
+      const perf = page.perform.snapshot
+      if (strip === 7) {
+        return {
+          index: 7,
+          label: 'Theory Master',
+          fader: `Energy ${Math.round((perf.dials[PERFORM_DIALS[0].id] ?? 1) * 100)} %`,
+          knob: `Tone ${Math.round((perf.dials[PERFORM_DIALS[2].id] ?? 0.5) * 100)} %`,
+          mute: !state.chordsPlaying,
+          solo: theory?.density === 'thick',
+          rec: theory?.mood === 'darker',
+          select: Boolean(theory),
+        }
+      }
+      const role: TheoryRole = THEORY_ROLES[strip]!
+      const setting = theory?.roleSettings[role]
+      const gainDb = setting?.gainDeltaDb ?? 0
+      const chance = setting?.chance ?? 1
+      return {
+        index: strip,
+        label: role.charAt(0).toUpperCase() + role.slice(1),
+        fader: `${gainDb >= 0 ? '+' : ''}${gainDb.toFixed(1)} dB`,
+        knob: `${Math.round(chance * 100)} %`,
+        mute: false,
+        solo: theory?.isolatedRole === role,
+        rec: false,
+        select: false,
       }
     }
 

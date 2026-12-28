@@ -187,6 +187,7 @@ const CHORD_SCALES: Record<ScaleId, ChordScale> = {
   dorian: DORIAN,
   lydian: LYDIAN,
   mixolydian: MIXOLYDIAN,
+  phrygian: PHRYGIAN,
   'major-pentatonic': MAJOR,
   'minor-pentatonic': MINOR,
   hirajoshi: MINOR,

@@ -41,8 +41,10 @@ import type { MadeSound } from '@/audio/made-sounds'
 import type { PerformanceReading } from '@/audio/performance'
 import type { StartPlugin } from '@/audio/piece-start'
 import type { FieldGrid } from '@/audio/tempo'
-import type { NoteRouter, ScaleLock } from '@/audio/play-tools'
+import type { NoteRouter, ScaleId, ScaleLock } from '@/audio/play-tools'
 import type { PluginHost } from '@/audio/plugin-host'
+import type { TheoryRole } from '@/audio/theory-direction'
+import type { MutationKind, TheoryIntent } from '@/audio/theory-engine'
 import type { AgentKeyStatus } from './desktop'
 import type { Arrangement } from '@/pages/live/arrangement'
 import type { SaveState } from '@/pages/live/arrangement-storage'
@@ -1467,4 +1469,18 @@ export interface AgentHost {
    * export wrote no such file.
    */
   pickUploadFile(format: 'wav' | 'mp3'): boolean
+  /** Current Astra album direction, modal gravity, 7-role mapping, avoid checks, and pending mutations. */
+  getTheoryState(): unknown
+  /** Load a bundled Newman preset, import a raw Astra direction_*.json object, clear theory state, or toggle the right push-pop pane. */
+  setTheoryDirection(input: { preset?: string; direction?: unknown; clear?: boolean; openPane?: boolean }): unknown
+  /** Update active mode, bass pedal, or soft constraint on the active theory state. */
+  setTheoryGravity(input: { mode?: string; root?: number; scale?: ScaleId; pedal?: string | number; softConstraint?: boolean }): unknown
+  /** Override (or clear with null) the role layer a sound belongs to. */
+  assignTheoryRole(input: { soundId: number; role: TheoryRole | null }): unknown
+  /** Resolve and apply a natural-language or structured intent atomically across the 7 roles. */
+  applyTheoryIntent(input: TheoryIntent): unknown
+  /** Propose, accept, reject, or cycle legal mutations from the active Astra direction. */
+  mutateTheory(input: { action?: 'propose' | 'accept' | 'reject' | 'next'; moveId?: string; kind?: MutationKind }): unknown
+  /** Place a ghost stroke proposal for a role layer onto the paint field using a matching local/loaded/factory sound. */
+  proposeTheoryGhost(input: { role: TheoryRole; note?: string; startSec?: number }): unknown
 }

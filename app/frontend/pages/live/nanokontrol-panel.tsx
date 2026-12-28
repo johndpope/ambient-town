@@ -17,6 +17,7 @@ const MODE_LABELS: Record<NanokontrolMode, string> = {
   mixer: 'Mixer',
   perform: 'Perform',
   device: 'Device',
+  theory: 'Theory',
 }
 
 const MODE_INFO: Record<NanokontrolMode, string> = {
@@ -26,6 +27,8 @@ const MODE_INFO: Record<NanokontrolMode, string> = {
     'Scene 1 controls the performance: faders ride sounds, Mute toggles sounds in and out, knobs 1–3 turn Energy, Space and Tone, Select launches scenes, Rec fires cues, Solo 1 resets, and Solo 2 captures a scene.',
   device:
     'Scene 1 controls the shown channel\'s devices: Select picks a device, Mute toggles bypass, faders turn parameters 1–8 and knobs turn 9–16. Cycle with Track ‹/› switches channel.',
+  theory:
+    'Scene 1 controls the 7 Theory role layers (bed, keys, pluck, lead, bass, perc, atmosphere) on strips 1–7: fader gain trim, knob pass chance, Mute out, Solo isolate, Select propose ghost stroke. Strip 8 is Theory Master (Energy, Tone, Live Chords, Density, Mood, Mutate).',
 }
 
 function bankLabel(bank: number): string {

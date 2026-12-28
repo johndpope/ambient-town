@@ -43,7 +43,7 @@ export const nanokontrolTools: AgentTool[] = [
     name: 'get_nanokontrol',
     title: 'Read the nanoKONTROL Studio',
     description:
-      'A KORG nanoKONTROL Studio as the sheet of what plays the Keys shows it: whether this browser has Web MIDI, whether one is connected, its active scene (1–5), Scene 1 mode (mixer, perform, or device), active bank (0–7), whether SysEx scene switching is available, its hardware options (autoShowMixer, unityCap, toggleButtons, beatLight), what each of the eight channel strips currently controls, and the transport/select buttons with whether each LED is lit. docs/nanokontrol-studio.md has the full control map.',
+      'A KORG nanoKONTROL Studio as the sheet of what plays the Keys shows it: whether this browser has Web MIDI, whether one is connected, its active scene (1–5), Scene 1 mode (mixer, perform, device, or theory), active bank (0–7), whether SysEx scene switching is available, its hardware options (autoShowMixer, unityCap, toggleButtons, beatLight), what each of the eight channel strips currently controls, and the transport/select buttons with whether each LED is lit. docs/nanokontrol-studio.md has the full control map.',
     area: 'input',
     input: NO_ARGUMENTS,
     readOnly: true,

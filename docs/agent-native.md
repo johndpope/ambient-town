@@ -15,7 +15,7 @@ steps are to come, so there is no total.
 
 <!-- summary:start -->
 
-514 things a person can do: 501 an agent can do too, through 250 tools, and 13 only a person can.
+521 things a person can do: 508 an agent can do too, through 257 tools, and 13 only a person can.
 
 <!-- summary:end -->
 
@@ -1172,6 +1172,18 @@ message.
 | See the pieces you have published, each with its length, or that it is playable, and the day it was published | Export panel, Publish, turned to Square, Your published pieces | `get_published` | Each with its pieceId, kind, whether there is audio of it, title, address, length, size and date, the newest first. |
 | Delete a piece of yours from the Square, which takes it down | Export panel, Publish, turned to Square, Delete on a row of Your published pieces, which asks first; Cancel leaves it. On the Square itself, signed in: Delete under the date of a piece of your own in the list, and beside Copy link on its page, which asks first; Keep leaves it. Find, Show Publish for the Square | `unpublish_piece` | Cannot be undone; the agent is told to ask first. The piece's page, audio or file, and covers are gone, its address stops working, and it is off the Radio. It makes room under the limits. Nobody but the account that published a piece is shown Delete on it. |
 
+### Theory and modal gravity
+
+| What a person can do | Where | Agent tool | Note |
+| --- | --- | --- | --- |
+| Inspect active Astra album direction, modal gravity, common tones, 7 role layers, avoid checks, and mutation queue | Theory strip above the field; Status bar, Theory (Shift+T) | `get_theory_state` |  |
+| Load one of the 6 bundled Newman Astra direction_*.json presets, import/drop a custom Astra JSON, clear it, or open the right-hand push-pop Theory pane | Theory pane, Direction (Astra JSON) preset picker and Import button; drag-and-drop JSON onto the pane; Shift+T | `set_theory_direction` |  |
+| Shift modal gravity (mode including Phrygian), bass pedal, or toggle soft constraint | Theory strip mode/pedal controls; Theory pane, Modal Gravity section | `set_theory_gravity` |  |
+| Override or restore which of the 7 role layers (bed, keys, pluck, lead, bass, perc, atmosphere) a sound belongs to | Theory pane, Role Layers row › Role detail page, Mapped Sounds dropdown | `assign_theory_role` |  |
+| Apply a natural-language or button intent (density, mood, motion, isolate role) atomically across all 7 role layers | Theory strip quick intent chips; Theory pane, Intent Command input and chips | `apply_theory_intent` |  |
+| Propose, accept, reject, or cycle legal mutations grounded in the active Astra direction | Theory strip, Mutate; Theory pane, Mutation Engine card and All moves › page | `mutate_theory` |  |
+| Propose a ghost stroke on the paint field for any of the 7 theory role layers (or from nanoKONTROL Theory mode) | Theory pane, Role detail page, Propose Ghost Stroke; Mutation card, + Ghost; nanoKONTROL Studio Theory mode Select buttons | `propose_theory_ghost` |  |
+
 <!-- matrix:end -->
 
 ## The tools
@@ -1418,6 +1430,13 @@ message.
 | `remove_scene` | Delete a scene |  |
 | `set_perform_options` | Set how moves land |  |
 | `reset_performance` | Give the piece back as composed |  |
+| `get_theory_state` | Read theory direction and modal gravity | reads only |
+| `set_theory_direction` | Load or clear an Astra album direction |  |
+| `set_theory_gravity` | Shift mode, bass pedal, or soft constraint |  |
+| `assign_theory_role` | Assign a sound to one of the 7 role layers |  |
+| `apply_theory_intent` | Apply an intent across the 7 role layers |  |
+| `mutate_theory` | Propose, accept, reject, or cycle legal mutations |  |
+| `propose_theory_ghost` | Propose a ghost stroke for a theory role layer |  |
 
 ### Input, MIDI and export
 

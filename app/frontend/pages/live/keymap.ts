@@ -39,6 +39,7 @@ export type ShortcutAction =
   | 'view.follow'
   | 'view.fullScreen'
   | 'view.perform'
+  | 'view.theory'
   | 'view.zoomIn'
   | 'view.zoomOut'
   | 'view.zoomAll'
@@ -252,6 +253,7 @@ const ACTION_KEYS: Partial<Record<ShortcutAction, string>> = {
   'grid.snap': 'Mod+4',
   'view.fullScreen': 'Shift+F',
   'view.perform': 'Shift+P',
+  'view.theory': 'Shift+T',
   'view.zoomIn': '+',
   'view.zoomOut': '-',
   'view.zoomAll': 'W',
@@ -922,6 +924,8 @@ function resolveKey(event: KeyEventDescriptor): ShortcutAction | null {
   if (bareKey(event) && event.shiftKey && letter === 'f') return 'view.fullScreen'
   // Perform is the app's own too: Shift+P whatever the computer keyboard is doing, where a bare P is a note.
   if (bareKey(event) && event.shiftKey && letter === 'p') return 'view.perform'
+  // Theory push-pop navigation pane: Shift+T.
+  if (bareKey(event) && event.shiftKey && letter === 't') return 'view.theory'
 
   // The grid, on its usual keys: Mod+1 narrows it, Mod+2 widens it, Mod+3 is triplets and Mod+4 the snap. By
   // place, so they are the same keys on every layout. A piece read by time has no grid, and the keys stay the browser's.
@@ -1143,6 +1147,7 @@ export function shouldPreventDefault(action: ShortcutAction): boolean {
     case 'view.zoomAll':
     case 'view.fullScreen':
     case 'view.perform':
+    case 'view.theory':
     case 'view.info':
     case 'keyboard.toggle':
     case 'tool.select':

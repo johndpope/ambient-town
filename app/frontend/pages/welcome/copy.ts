@@ -435,7 +435,7 @@ export const EFFECTS: NameList[] = [
   { title: 'Spatial and the rest', names: ['Stereo Widener', 'Stereo Detune', 'Utility', 'Bloom Spectral Drifter', 'Around', 'Distance', 'Ear Shift', 'Spread'] },
 ]
 
-export const SCALES = ['Major', 'Minor', 'Dorian', 'Lydian', 'Mixolydian', 'Major pentatonic', 'Minor pentatonic', 'Hirajoshi', 'In sen', 'Whole tone']
+export const SCALES = ['Major', 'Minor', 'Dorian', 'Lydian', 'Mixolydian', 'Phrygian', 'Major pentatonic', 'Minor pentatonic', 'Hirajoshi', 'In sen', 'Whole tone']
 
 export const VIBES = ['Clean', 'Tape', 'Cassette', 'Dust', 'Radio', 'Crunch', 'Grit', 'Fog', 'Glass']
 
@@ -464,7 +464,7 @@ export const COUNTS = {
    * The page says an agent has "more than" this many tools. A tool comes with nearly every
    * change to the app, so the page counts them in tens: this is the ten under what there are.
    */
-  toolsOver: 240,
+  toolsOver: 250,
 }
 
 const packs = PACKS.length + OWN_PACKS.length
@@ -676,7 +676,7 @@ export const SECTIONS: Section[] = [
     ],
     lists: [
       { title: `The ${instruments} instruments`, names: INSTRUMENTS },
-      { title: 'The ten scales', names: SCALES },
+      { title: 'The eleven scales', names: SCALES },
     ],
   },
   {

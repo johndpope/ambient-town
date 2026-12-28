@@ -865,6 +865,13 @@ describe('finding the perform tools', () => {
       'remove_scene',
       'set_perform_options',
       'reset_performance',
+      'get_theory_state',
+      'set_theory_direction',
+      'set_theory_gravity',
+      'assign_theory_role',
+      'apply_theory_intent',
+      'mutate_theory',
+      'propose_theory_ghost',
     ])
     for (const tool of perform) {
       expect(DIRECT_TOOLS, tool.name).not.toContain(tool.name)

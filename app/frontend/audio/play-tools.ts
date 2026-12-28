@@ -18,6 +18,7 @@ export const SCALES = [
   { id: 'dorian', label: 'Dorian', steps: [0, 2, 3, 5, 7, 9, 10] },
   { id: 'lydian', label: 'Lydian', steps: [0, 2, 4, 6, 7, 9, 11] },
   { id: 'mixolydian', label: 'Mixolydian', steps: [0, 2, 4, 5, 7, 9, 10] },
+  { id: 'phrygian', label: 'Phrygian', steps: [0, 1, 3, 5, 7, 8, 10] },
   { id: 'major-pentatonic', label: 'Major pentatonic', steps: [0, 2, 4, 7, 9] },
   { id: 'minor-pentatonic', label: 'Minor pentatonic', steps: [0, 3, 5, 7, 10] },
   { id: 'hirajoshi', label: 'Hirajoshi', steps: [0, 2, 3, 7, 8] },
