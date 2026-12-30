@@ -3839,7 +3839,7 @@
   block-size: 19px;
 }
 
-@container (max-width: 329px) {
+@container (max-width: 389px) {
   .al-browser > .al-bar:first-child:has(> [role='tab']:nth-child(5)) > [role='tab'] {
     flex-basis: auto;
     padding-inline: 0;
@@ -13911,4 +13911,32 @@ html.al-number-dragging * {
 .al-theory-pill--warn {
   border-color: rgba(240, 180, 92, 0.65);
   color: #f0b45c;
+}
+
+/* FindSounds 6-band frequency-coloured waveforms inside timeline strokes. */
+.workstation-shell .al-stroke--colorwave {
+  border-color: color-mix(in srgb, var(--al-colorwave-band) 65%, var(--lm-sunken));
+  background: color-mix(in srgb, var(--al-colorwave-band) 10%, transparent);
+}
+
+.workstation-shell .al-stroke--colorwave.lm-stroke--selected {
+  border-color: var(--al-colorwave-band);
+  background: color-mix(in srgb, var(--al-colorwave-band) 18%, transparent);
+}
+
+.workstation-shell .al-stroke__colorwave {
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  display: block;
+  pointer-events: none;
+}
+
+.workstation-shell .al-stroke--colorwave .lm-stroke__wave,
+.workstation-shell .al-stroke--colorwave .lm-stroke__halo {
+  fill: transparent;
+}
+
+.workstation-shell .al-stroke--colorwave .lm-stroke__bars {
+  opacity: 0.14;
 }

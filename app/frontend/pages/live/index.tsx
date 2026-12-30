@@ -39,6 +39,7 @@ import { visualLabel } from '@kieranklaassen/live-mix/visuals'
 import { findDesktopAgent } from '@/agent/desktop'
 import { generateAndKeep } from '@/agent/tools/generating'
 import { fillSketchWith } from '@/agent/tools/sketches'
+import { analyzeAudioBufferColorwave } from '@/audio/colorwave'
 import { GENERATED_KIND_LABELS, factoryShift } from '@/audio/generated-sounds'
 import {
   BEATS_PER_BAR,
@@ -390,6 +391,8 @@ import { useMake, type MadeThing } from './use-make'
 import { useVisualLooks } from './use-visual-looks'
 import { behindShown } from './visual-behind'
 import VisualBehindPicture, { BEHIND_WIDTH, BehindPicture } from './visual-behind-picture'
+import PieceBrowser from './piece-browser'
+import type { PieceFileItem } from './piece-folders'
 import VisualBrowser from './visual-browser'
 import type { VisualDragPayload } from './visual-drag'
 import VisualPicture from './visual-picture'
@@ -525,6 +528,7 @@ import { takesNamed, useTakes } from './use-takes'
 import { useFocusMode } from './use-focus-mode'
 import { useMixerKey } from './use-mixer-key'
 import { useLocalFolders } from './use-local-folders'
+import { usePieceFolders } from './use-piece-folders'
 import { useWatchedFolder } from './use-watched-folder'
 import { EverySignIn } from './every-sign-in'
 import { LONG_RECORDING_BYTES, sameSamples, watchedIds, watchedSamples, type WatchedFile } from './watched-folder'
@@ -1021,6 +1025,8 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
   // The Local sounds: the files of the folders added under Local (local-folders.ts), and in the
   // desktop app those of the folder it watches for voice memos (watched-folder.ts), which come first.
   const localFolders = useLocalFolders()
+  const pieceFolders = usePieceFolders()
+  const [activePieceKey, setActivePieceKey] = useState<string | null>(null)
   const [addedSounds, setAddedSounds] = useState<ReadonlyMap<string, readonly SampleItem[]>>(NO_ADDED_SOUNDS)
   // Those of the folders listed now: a folder taken off the list takes its sounds with it in the same render.
   const openedSamples = useMemo(() => listedSounds(localFolders.folders, addedSounds), [localFolders.folders, addedSounds])
@@ -3156,6 +3162,7 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
         peaks: loaded.peaks,
         analysis: loaded.analysis,
         durationSec: loaded.durationSec,
+        colorwave: analyzeAudioBufferColorwave(loaded.buffer),
       }),
     )
   }
@@ -5021,7 +5028,16 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
   function openSessionFile(path?: string) {
     setSessionPanel(null)
     setSessionError(null)
+    setActivePieceKey(null)
     saved.openFile(path).catch(sessionFailed)
+  }
+
+  async function openBrowsedPiece(piece: PieceFileItem) {
+    setSessionPanel(null)
+    setSessionError(null)
+    const read = await piece.read()
+    await saved.openFileBytes(read)
+    setActivePieceKey(piece.key)
   }
 
   // The desktop app's File menu, and a file handed to the app, do what the cells and keys do.
@@ -6828,6 +6844,27 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
     exportFadeInSec: exportChoices.fadeInSec,
     sounds: soundEntries,
     localFolders: { folders: localFolderViews, way: localFolders.way, kept: localFolders.kept, tags: localTags },
+    pieceFolders: {
+      folders: pieceFolders.folders.map((folder) => ({
+        id: folder.id,
+        name: folder.name,
+        path: folder.path,
+        error: folder.error,
+        more: folder.more,
+        asks: folder.asks,
+        reading: folder.reading,
+        files: folder.files.map((file) => ({
+          key: file.key,
+          name: file.name,
+          displayName: file.displayName,
+          path: file.path,
+          size: file.size,
+          modified: file.modified,
+        })),
+      })),
+      way: pieceFolders.way,
+      kept: pieceFolders.kept,
+    },
     watchedFolder: watchedFolder ? (watchedFolder.status ?? 'asking') : null,
     appUpdate: appUpdate ? (appUpdate.status ?? 'asking') : null,
     appPermissions: appPrivacy ? (appPrivacy.status ?? 'asking') : null,
@@ -6956,6 +6993,19 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
     leaveSharedSession: saved.leaveShared,
     copySharedSession: saved.copyShared,
     openSessionFile: saved.openFile,
+    removePieceFolder: (id) => pieceFolders.remove(id),
+    lookAtPieceFolders: async (id) => {
+      await pieceFolders.look(id)
+      await agent.settle()
+    },
+    openPieceFile: async (key) => {
+      const piece = pieceFolders.findPiece(key)
+      if (!piece) throw new Error('That piece is no longer listed. Refresh its folder and try again.')
+      const read = await piece.read()
+      const opened = await saved.openFileBytes(read)
+      setActivePieceKey(piece.key)
+      return opened
+    },
     setTransport: changeTransport,
     seek: placePlayhead,
     playFromStart,
@@ -8438,6 +8488,23 @@ export default function Live({ samples: servedSamples, agent: agentServer, accou
             />
           }
           localSamples={remoteSounds?.lists.local ?? localSamples}
+          pieces={
+            <PieceBrowser
+              sessions={saved}
+              pieceFolders={pieceFolders}
+              activePieceKey={activePieceKey}
+              onOpenPiece={openBrowsedPiece}
+              onOpenRecent={(path) => openSessionFile(path)}
+              onOpenSaved={(id) => {
+                setSessionPanel(null)
+                setSessionError(null)
+                setActivePieceKey(null)
+                saved.open(id).catch(sessionFailed)
+              }}
+              onOpenFileDialog={() => pickSessionFile()}
+              remote={remoteSounds ? { main: remotePresses.mainName } : null}
+            />
+          }
           // On a remote the Local list is the main station's, and the folders of this one are not what fills it.
           localFolders={remoteSounds ? undefined : localFoldersPane}
           // A remote has no audio of its own to start: what is played from the list is heard on the main station.

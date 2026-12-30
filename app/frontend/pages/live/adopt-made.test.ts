@@ -57,7 +57,7 @@ describe('a made sound’s audio taken into the page', () => {
     const { adopter, asked, loaded, info } = page()
     expect(await adoptMade(adopter, MADE, AUDIO, false)).toBe(loaded)
     expect(asked).toEqual([`adopt ${MADE}`, 'queue strokes', `length ${MADE} 1`])
-    expect(info.get().get(MADE)).toEqual({ peaks: null, analysis: null, durationSec: 1 })
+    expect(info.get().get(MADE)).toEqual({ peaks: null, analysis: null, colorwave: null, durationSec: 1 })
   })
 
   it('takes nothing before audio has started', async () => {

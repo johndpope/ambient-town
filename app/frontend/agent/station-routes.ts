@@ -108,6 +108,8 @@ const SESSION = {
   settle_newer_save: refuse('session'),
   save_session_file: refuse('session'),
   open_session_file: refuse('session'),
+  list_piece_folders: HERE,
+  remove_piece_folder: refuse('session'),
   // The account's name and the site's invitations are the account's, whichever station asks.
   set_account_name: HERE,
   invite_person: HERE,

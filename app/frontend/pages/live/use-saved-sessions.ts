@@ -56,7 +56,7 @@ import {
   type SoundToCarry,
 } from './session-audio-files'
 import { packSessionFile, readSessionFile } from './session-file'
-import type { RecentFile, SessionFiles } from './session-files'
+import type { ReadFile, RecentFile, SessionFiles } from './session-files'
 import {
   IN_NO_ACCOUNT,
   cutLink,
@@ -1148,12 +1148,9 @@ export function useSavedSessions({
     return { bytes: await fileBytes(serialized, current?.name ?? UNTITLED, carried.read, { whole: names }), field, mark, passSec }
   }, [arrangement, carriedForFile, fileBytes, requireOwnPiece])
 
-  const openFile = useCallback(
-    async (path?: string): Promise<SessionFile | null> => {
+  const openReadFile = useCallback(
+    async (picked: ReadFile): Promise<SessionFile> => {
       requireOwnPiece()
-      // The dialog is the person's for as long as they like: nothing is held until there is a file to read.
-      const picked = await requireFiles().open(path)
-      if (!picked) return null
       const field = fieldRef.current
       return asking('opening', async () => {
         const file = await readSessionFile(picked.bytes)
@@ -1186,7 +1183,18 @@ export function useSavedSessions({
         return { name: picked.name, path: picked.path, bytes: picked.bytes.length, ...(unread ? { note: unread } : {}) }
       })
     },
-    [arrangement, asking, made, markSaved, readRecent, relink, requireFiles, requireOwnPiece, swapIn],
+    [arrangement, asking, made, markSaved, readRecent, relink, requireOwnPiece, swapIn],
+  )
+
+  const openFile = useCallback(
+    async (path?: string): Promise<SessionFile | null> => {
+      requireOwnPiece()
+      // The dialog is the person's for as long as they like: nothing is held until there is a file to read.
+      const picked = await requireFiles().open(path)
+      if (!picked) return null
+      return openReadFile(picked)
+    },
+    [openReadFile, requireFiles, requireOwnPiece],
   )
 
 
@@ -1428,6 +1436,7 @@ export function useSavedSessions({
     saveFile,
     pieceFile,
     openFile,
+    openFileBytes: openReadFile,
     recentFiles,
     startNew,
     settled,

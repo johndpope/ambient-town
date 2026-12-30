@@ -83,7 +83,6 @@ const POLL_MS = 10_000
 const REST = 20
 
 const extensionOf = (name) => extname(name).slice(1).toLowerCase()
-const isAudioName = (name) => AUDIO_EXTENSIONS.includes(extensionOf(name))
 /** Names in the order a person reads them: `Memo 2` before `Memo 10`. */
 const byName = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
 
@@ -311,6 +310,7 @@ export class WatchedFolder {
    * @param {number} [options.maxFiles]  How many files are listed; a folder with more says how many were left out.
    * @param {number} [options.maxDepth]  How far under the folder a file is looked for.
    * @param {string} [options.holds]  What its audio files are called when a line speaks of them.
+   * @param {string[]} [options.extensions]  File extensions (lowercase, without dot) to list; defaults to audio files.
    * @param {((paths: string[]) => Promise<(object[] | null)[]>) | null} [options.tags]
    *   Reads the tags the system keeps on files (`file-tags.mjs`); null where there are none, and no file then has `tags`.
    */
@@ -333,6 +333,7 @@ export class WatchedFolder {
     maxFiles = MAX_FILES,
     maxDepth = MAX_DEPTH,
     holds = 'recordings',
+    extensions = AUDIO_EXTENSIONS,
     tags = null,
   }) {
     this.keptIn = kept ? null : join(dir, WATCHED_FILE)
@@ -342,6 +343,7 @@ export class WatchedFolder {
     this.maxFiles = maxFiles
     this.maxDepth = maxDepth
     this.holds = holds
+    this.extensions = extensions
     this.tags = tags
     this.home = home
     this.suggestions = suggestions
@@ -551,7 +553,7 @@ export class WatchedFolder {
           if (depth < this.maxDepth) await into(path, relative, depth + 1).catch(() => {})
           continue
         }
-        if (!entry.isFile() || !isAudioName(entry.name)) continue
+        if (!entry.isFile() || !this.extensions.includes(extensionOf(entry.name))) continue
         if (found.length >= this.maxFiles) {
           more += 1
           continue

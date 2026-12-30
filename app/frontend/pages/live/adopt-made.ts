@@ -10,6 +10,7 @@ import type { Dispatch, SetStateAction } from 'react'
 
 import type { PlanarAudio } from '@kieranklaassen/live-mix'
 
+import { analyzeAudioBufferColorwave } from '@/audio/colorwave'
 import type { LiveEngine, LoadedSample } from '@/audio/live-engine'
 
 import { withoutFaults, type SampleFaults } from './sample-faults'
@@ -56,6 +57,7 @@ export async function adoptMade(
       peaks: loaded.peaks,
       analysis: loaded.analysis,
       durationSec: loaded.durationSec,
+      colorwave: analyzeAudioBufferColorwave(loaded.buffer),
     }),
   )
   page.sourceLoaded(sampleId, loaded.durationSec)

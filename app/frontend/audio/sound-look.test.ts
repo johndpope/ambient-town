@@ -72,9 +72,15 @@ describe('knownSample', () => {
 })
 
 describe('lookTransfers', () => {
-  it('gives the buffers of the peaks away, and nothing of a look without peaks', () => {
+  it('gives the buffers of the peaks and colorwave away, and nothing of a look without them', () => {
     const look = describeAudio(tone())
-    expect(lookTransfers(look)).toEqual([look.peaks!.min.buffer, look.peaks!.max.buffer])
+    expect(lookTransfers(look)).toEqual([
+      look.peaks!.min.buffer,
+      look.peaks!.max.buffer,
+      look.colorwave!.dominant.buffer,
+      look.colorwave!.subordinate.buffer,
+      look.colorwave!.subRatio.buffer,
+    ])
     expect(lookTransfers({ peaks: null, analysis: null, durationSec: 1 })).toEqual([])
   })
 })

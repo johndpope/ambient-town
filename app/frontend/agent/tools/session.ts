@@ -856,7 +856,7 @@ export const sessionTools: AgentTool[] = [
       'Changes what the person sees, never the music: the browser pane (which list and which tab), its width, its Play on click switch (previewMode: whether a click on one of its rows also plays that row) and its preview volume (previewVolumeDb: how loud a row is heard, a sound, a preset, a chain or an effect, from the pane or from audition_sound and audition_patch; never the piece), what the bottom bar shows (stripView "mix", where it starts: the mixer, an upright strip for every painted sound, the keys, the mic and the master, each with a Chain row at its foot; "chain": the chain the person went into from a strip, one channel drawn as a signal chain with its strip at the left and Mix as the way back; "perform": the perform deck, with the scenes, the sounds that are in, the three dials and the cues, see get_perform; it opens the bar when it is folded, and the performance goes on as it is when the deck is put away again), the mixer on one switch (mixer, what the M key and the Mix cell of the status bar do: true jumps to the mixer along the bottom, opening the bar on the mix, and in focus mode bringing it up under the field so the piece can be mixed there; false puts the bar back as it was before, on its chain, on the perform deck or folded, folds away a mixer that was there all along, and in focus mode leaves the field alone again), that bar\'s height in 20px cells (what dragging the dividers does; the chain and the mix share one height, Perform keeps its own), where the agent sits while the person has it open (agentPane "docked": a pane at the right of the field; "floating": a window over the page, which is also what a page too narrow for the pane shows) and the docked pane\'s width, the info view (the box in the bottom left corner that says what the control under the person\'s pointer does), whether the browser shows and whether the bottom bar is open or folded to one row, focus mode (focus: the top bar, the browser, the bottom bar and the status bar are put away and the field is left with one bar under it, the hand, five sounds to draw with, see get_hand; a phone or an iPad starts in it, and leaving it brings the panes back as they were), which bar focus mode has under the field (focusBar "hand": the hand, to draw with; "perform": the perform bar, where the piece is played: its scenes, the hand\'s sounds as cues and the dials, and a press on a stroke brings its sound in or takes it out), full screen (fullScreen: the page takes the whole screen; a browser gives that only on a press of the person\'s own, so the answer says when it was refused), how large a touch screen draws the whole page (displaySize, in percent; the view has it only where it can be changed), and the keyboard-shortcut sheet. Opening and closing the agent is the person\'s: agentOpen in the answer says which it is. Use it to show the person where something you made is, e.g. browserTab "made".',
     area: 'session',
     input: object({
-      browserMode: choice('What the browser lists: the sounds to paint with, the instrument presets, the effect chains, every effect with its own presets under it, or the visuals of the piece and the styles to add.', ['samples', 'presets', 'chains', 'effects', 'visuals']),
+      browserMode: choice('What the browser lists: the sounds to paint with, the instrument presets, the effect chains, every effect with its own presets under it, the visuals of the piece and the styles to add, or saved .ambient pieces.', ['samples', 'presets', 'chains', 'effects', 'visuals', 'pieces']),
       browserTab: choice('Which samples the browser lists.', ['factory', 'made', 'library', 'local', 'takes']),
       browserCols: integer('Browser width in cells.', { minimum: 6, maximum: 60 }),
       previewMode: boolean('The browser\'s Play on click switch, beside the search: on, a click on a row plays it as well as picking it; off, only its play cell does. The person\'s own setting, kept across visits.'),
@@ -878,7 +878,7 @@ export const sessionTools: AgentTool[] = [
     }),
     run: async (
       args: {
-        browserMode?: 'samples' | 'presets' | 'chains' | 'effects' | 'visuals'
+        browserMode?: 'samples' | 'presets' | 'chains' | 'effects' | 'visuals' | 'pieces'
         browserTab?: 'factory' | 'made' | 'library' | 'local' | 'takes'
         browserCols?: number
         previewMode?: boolean
@@ -1388,11 +1388,21 @@ export const sessionTools: AgentTool[] = [
     name: 'open_session_file',
     title: 'Open a session file',
     description:
-      'Puts a session from an .ambient file on the field in place of what is there: its strokes, sounds, mix, instrument, effects, key and chords, with its made sounds and recorded takes brought into this browser, and the Local and Library sounds the file carries kept here as takes (list_sounds has them under take). note names a carried sound that could not be read here, and why: its strokes are silent. Without path the system\'s Open dialog shows for the person to pick the file (say that it is open). A browser shows that dialog only right after a press of the person\'s own: asked for at any other time it is refused, and Open under File is theirs to press. path opens a file saved or opened in the desktop app before, as get_state lists them under session.recentFiles; no other path is read, and in a browser none is: a path is refused there. Playback stops and the playhead goes to the start. What was on the field goes, and undo does not bring it back, so when get_state shows session.unsavedChanges, ask the person or save first. Open under File in the top bar (a row of the Open panel where there is an account), and Mod+O. Answers cancelled when the person closes the dialog.',
+      'Puts a session from an .ambient file on the field in place of what is there: its strokes, sounds, mix, instrument, effects, key and chords, with its made sounds and recorded takes brought into this browser, and the Local and Library sounds the file carries kept here as takes (list_sounds has them under take). note names a carried sound that could not be read here, and why: its strokes are silent. Without path or pieceKey the system\'s Open dialog shows for the person to pick the file (say that it is open). A browser shows that dialog only right after a press of the person\'s own: asked for at any other time it is refused, and Open under File is theirs to press. path opens a file saved or opened in the desktop app before, as get_state lists them under session.recentFiles; no other path is read, and in a browser none is: a path is refused there. pieceKey opens any .ambient piece listed in an added piece folder (from list_piece_folders) in both the desktop app and a browser. Playback stops and the playhead goes to the start. What was on the field goes, and undo does not bring it back, so when get_state shows session.unsavedChanges, ask the person or save first. Open under File in the top bar (a row of the Open panel where there is an account), Browser, Pieces, and Mod+O. Answers cancelled when the person closes the dialog.',
     area: 'session',
-    input: object({ path: string('A file from session.recentFiles in get_state. The desktop app only.') }),
+    input: object({
+      path: string('A file from session.recentFiles in get_state. The desktop app only.'),
+      pieceKey: string('A file key from list_piece_folders (works in both the desktop app and a browser).'),
+    }),
     consequential: true,
-    run: async (args: { path?: string }, host) => {
+    run: async (args: { path?: string; pieceKey?: string }, host) => {
+      if (args.pieceKey !== undefined) {
+        const opened = await asked(host, host.openPieceFile(args.pieceKey))
+        await host.settle()
+        if (!opened) return { cancelled: true }
+        const { strokes, sounds } = host.arrangement.snapshot
+        return { ...describeFile(opened), strokes: strokes.length, sounds: sounds.length }
+      }
       requireFiles(host)
       // A browser's Open takes no path: given one it shows its dialog all the same, and whatever the
       // person picked there would be answered as the file that was asked for.
@@ -1402,6 +1412,84 @@ export const sessionTools: AgentTool[] = [
       if (!opened) return { cancelled: true }
       const { strokes, sounds } = host.arrangement.snapshot
       return { ...describeFile(opened), strokes: strokes.length, sounds: sounds.length }
+    },
+  },
+  {
+    name: 'list_piece_folders',
+    title: 'List added piece folders and .ambient files',
+    description:
+      'Lists the folders added under Browser, Pieces and the .ambient session files inside each folder. Each file carries key (pass it to open_session_file as pieceKey), name, displayName, path (desktop app only), size, modified, and current (whether it matches the currently loaded session). Optional query filters files by name, displayName, or folder; lookAgain refreshes the folders first. Adding a folder is the person\'s own press (Add folder under Pieces).',
+    area: 'session',
+    input: object({
+      lookAgain: boolean('Refresh the added piece folders before answering.'),
+      folder: string('With lookAgain, only this folder: its folderId or name.'),
+      query: string('Filter listed .ambient files by name or folder substring.'),
+    }),
+    run: async (args: { lookAgain?: boolean; folder?: string; query?: string }, host) => {
+      if (args.lookAgain) {
+        const all = host.state().pieceFolders.folders
+        let targetId: string | undefined
+        if (args.folder !== undefined) {
+          const hit = all.find((f) => f.id === args.folder) ?? all.filter((f) => f.name === args.folder)[0]
+          if (!hit) fail(`There is no piece folder "${args.folder}". Call list_piece_folders for the ones there are. Nothing was changed.`)
+          targetId = hit.id
+        }
+        await host.lookAtPieceFolders(targetId)
+        await host.settle()
+      }
+      const { folders, way, kept } = host.state().pieceFolders
+      const currentFile = host.state().session.current?.file ?? null
+      const needle = (args.query ?? '').trim().toLowerCase()
+      return {
+        way,
+        kept,
+        folders: folders.map((folder) => ({
+          folderId: folder.id,
+          name: folder.name,
+          path: folder.path,
+          error: folder.error,
+          more: folder.more,
+          waitsForPerson: folder.asks,
+          files: folder.files
+            .filter(
+              (file) =>
+                !needle ||
+                file.displayName.toLowerCase().includes(needle) ||
+                file.name.toLowerCase().includes(needle) ||
+                folder.name.toLowerCase().includes(needle),
+            )
+            .map((file) => ({
+              key: file.key,
+              name: file.name,
+              displayName: file.displayName,
+              path: file.path,
+              size: file.size,
+              modified: file.modified,
+              current: currentFile !== null && file.path === currentFile,
+            })),
+        })),
+      }
+    },
+  },
+  {
+    name: 'remove_piece_folder',
+    title: 'Remove a folder from Pieces',
+    description:
+      'Removes one folder from the Pieces browser without touching or deleting any .ambient files on disk. folder is its folderId from list_piece_folders, or its name when unique.',
+    area: 'session',
+    input: object({ folder: string('The piece folder: its folderId from list_piece_folders, or its name.') }, ['folder']),
+    run: async (args: { folder: string }, host) => {
+      const folders = host.state().pieceFolders.folders
+      const byId = folders.find((f) => f.id === args.folder)
+      const byName = folders.filter((f) => f.name === args.folder)
+      const folder = byId ?? (byName.length === 1 ? byName[0] : undefined)
+      if (!folder) {
+        if (byName.length > 1) fail(`More than one piece folder is called "${args.folder}". Name it by its folderId from list_piece_folders. Nothing was changed.`)
+        fail(`There is no piece folder "${args.folder}". Call list_piece_folders for the ones there are. Nothing was changed.`)
+      }
+      await host.removePieceFolder(folder.id)
+      await host.settle()
+      return { removed: folder.name, folders: host.state().pieceFolders.folders.map((f) => ({ folderId: f.id, name: f.name })) }
     },
   },
 ]

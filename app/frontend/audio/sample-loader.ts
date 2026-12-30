@@ -19,6 +19,7 @@ import type { LoadedSample, PlanarAudio } from '@kieranklaassen/live-mix'
 import type { FactorySound, KeyTuning } from '@kieranklaassen/live-mix/dsp'
 
 import { UnreadableAudio } from './audio-file'
+import { analyzeAudioBufferColorwave } from './colorwave'
 import { planarFromSample } from './factory'
 import {
   factoryAudioFromUrl,
@@ -649,6 +650,14 @@ function sameRender(a: RenderJob, b: RenderJob): boolean {
 }
 
 /** What a list row and the field draw of a loaded sound. */
-export function lookOf(sample: Pick<LoadedSample, 'peaks' | 'analysis' | 'durationSec'>): SoundLook {
-  return { peaks: sample.peaks, analysis: sample.analysis, durationSec: sample.durationSec }
+export function lookOf(
+  sample: Pick<LoadedSample, 'peaks' | 'analysis' | 'durationSec'> & { buffer?: AudioBuffer },
+): SoundLook {
+  const colorwave = sample.buffer ? analyzeAudioBufferColorwave(sample.buffer) : undefined
+  return {
+    peaks: sample.peaks,
+    analysis: sample.analysis,
+    durationSec: sample.durationSec,
+    ...(colorwave !== undefined ? { colorwave } : {}),
+  }
 }

@@ -11,7 +11,7 @@
     "package": "node package.mjs",
     "signing": "node signing.mjs",
     "release": "node release.mjs",
-    "test": "node --test --test-timeout=180000 test/shell-holds.test.mjs test/whole-file.test.mjs test/quit.test.mjs test/page-watch.test.mjs test/usage.test.mjs test/agent-key.test.mjs test/agent-model.test.mjs test/agent-turn.test.mjs test/session-files.test.mjs test/watched-folder.test.mjs test/local-folders.test.mjs test/file-tags.test.mjs test/account.test.mjs test/account-key.test.mjs test/publish.test.mjs test/signing.test.mjs test/release.test.mjs test/updater.test.mjs test/permissions.test.mjs test/mac-privacy.test.mjs test/main.test.mjs && node --test --test-timeout=2400000 test/desktop.test.mjs"
+    "test": "node --test --test-timeout=180000 test/shell-holds.test.mjs test/whole-file.test.mjs test/quit.test.mjs test/page-watch.test.mjs test/usage.test.mjs test/agent-key.test.mjs test/agent-model.test.mjs test/agent-turn.test.mjs test/session-files.test.mjs test/session-folders.test.mjs test/watched-folder.test.mjs test/local-folders.test.mjs test/file-tags.test.mjs test/account.test.mjs test/account-key.test.mjs test/publish.test.mjs test/signing.test.mjs test/release.test.mjs test/updater.test.mjs test/permissions.test.mjs test/mac-privacy.test.mjs test/main.test.mjs && node --test --test-timeout=2400000 test/desktop.test.mjs"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^0.131.0",

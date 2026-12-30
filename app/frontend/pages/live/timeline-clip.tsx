@@ -1,12 +1,18 @@
 import {
   memo,
+  useLayoutEffect,
   useMemo,
+  useRef,
+  type CSSProperties,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 
 import { slicePeaks, type SoundAnalysis, type WaveformPeaks } from '@kieranklaassen/live-mix'
 import { Stroke, infoProps, infoText } from '@kieranklaassen/live-mix/react'
+
+import { colorwaveBandHex, sliceColorwave, type ColorwaveSignature } from '@/audio/colorwave'
+import { drawColorwaveStroke } from './colorwave-canvas'
 
 import { levelReadout } from './paint-tools'
 import {
@@ -37,6 +43,7 @@ interface TimelineClipProps {
   /** A drawn fade comes from an overlap with a neighbour on the same rows. */
   crossfade: boolean
   peaks: WaveformPeaks | null
+  colorwave?: ColorwaveSignature | null
   analysis: SoundAnalysis | null
   /** Brush colour of the stroke's sample, 1 … 6. */
   brush: number
@@ -136,6 +143,18 @@ function onePass(peaks: WaveformPeaks | null, fromSec: number, lengthSec: number
   return sliced.min.length === 0 ? null : sliced
 }
 
+/** The part of a sound's FindSounds colour signature one pass of a stroke shows, or null where there is none. */
+function onePassColorwave(
+  colorwave: ColorwaveSignature | null,
+  fromSec: number,
+  lengthSec: number,
+  sourceDurationSec: number | null,
+): ColorwaveSignature | null {
+  if (!colorwave || sourceDurationSec == null) return null
+  const sliced = sliceColorwave(colorwave, fromSec, lengthSec, sourceDurationSec)
+  return sliced.dominant.length === 0 ? null : sliced
+}
+
 /** What a stroke with one pip says of it. */
 export const PLAYS_THE_SAME = 'One pip: it plays the same every pass.'
 
@@ -199,6 +218,7 @@ export default memo(function TimelineClip({
   fades,
   crossfade,
   peaks,
+  colorwave = null,
   analysis,
   brush,
   pxPerSec,
@@ -231,6 +251,53 @@ export default memo(function TimelineClip({
 
   // One pass of the audible slice, so a trim reveals a different part of the wave.
   const passPeaks = useMemo(() => onePass(peaks, from, audible, clip.sourceDurationSec), [peaks, from, audible, clip.sourceDurationSec])
+
+  const passColorwave = useMemo(
+    () => onePassColorwave(colorwave, from, audible, clip.sourceDurationSec),
+    [colorwave, from, audible, clip.sourceDurationSec],
+  )
+  const hasColorwave = passColorwave !== null && passPeaks !== null
+  const strokeRef = useRef<HTMLDivElement | null>(null)
+  const fadeInFrac = clip.durationSec > 0 ? fades.fadeInSec / clip.durationSec : 0
+  const fadeOutFrac = clip.durationSec > 0 ? fades.fadeOutSec / clip.durationSec : 0
+  const waveGain = levelWaveScale(clip.gainDb)
+
+  useLayoutEffect(() => {
+    const el = strokeRef.current
+    if (!el) return
+    const existing = el.querySelector<HTMLCanvasElement>(':scope > canvas.al-stroke__colorwave')
+    if (!hasColorwave || !passColorwave || !passPeaks) {
+      existing?.remove()
+      return
+    }
+    const canvas = existing ?? document.createElement('canvas')
+    if (!existing) {
+      canvas.className = 'al-stroke__colorwave'
+      canvas.setAttribute('aria-hidden', 'true')
+      el.insertBefore(canvas, el.firstChild)
+    }
+    const dpr = Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1, 2)
+    canvas.width = Math.max(1, Math.round(width * dpr))
+    canvas.height = Math.max(1, Math.round(height * dpr))
+    canvas.style.width = `${width}px`
+    canvas.style.height = `${height}px`
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, width, height)
+    drawColorwaveStroke(ctx, {
+      width,
+      height,
+      peaks: passPeaks,
+      colorwave: passColorwave,
+      repeats,
+      phase,
+      fadeIn: fadeInFrac,
+      fadeOut: fadeOutFrac,
+      gain: waveGain,
+      reversed: clip.reversed,
+    })
+  }, [hasColorwave, passColorwave, passPeaks, width, height, repeats, phase, fadeInFrac, fadeOutFrac, waveGain, clip.reversed])
 
   // The same slice of the next pass: every turn of a stroke is audio of its sound's length.
   const nextPass = useMemo(() => onePass(nextPeaks, from, audible, clip.sourceDurationSec), [nextPeaks, from, audible, clip.sourceDurationSec])
@@ -269,6 +336,7 @@ export default memo(function TimelineClip({
 
   return (
     <Stroke
+      ref={strokeRef}
       data-region={clip.id}
       data-testid="timeline-clip"
       data-sits-out={sitsOut ? 'true' : undefined}
@@ -299,7 +367,7 @@ export default memo(function TimelineClip({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
       onDoubleClick={(event) => onDoubleClick(event, clip, fades)}
-      className="touch-none"
+      className={hasColorwave ? 'touch-none al-stroke--colorwave' : 'touch-none'}
       style={{
         position: 'absolute',
         left: clip.startSec * pxPerSec,
@@ -307,6 +375,9 @@ export default memo(function TimelineClip({
         cursor,
         zIndex: selected ? 2 : 1,
         ...(sitsOut ? { opacity: SITS_OUT_OPACITY } : {}),
+        ...(hasColorwave && passColorwave
+          ? ({ '--al-colorwave-band': colorwaveBandHex(passColorwave.overallBand) } as CSSProperties)
+          : {}),
       }}
       width={width}
       height={height}
@@ -316,8 +387,8 @@ export default memo(function TimelineClip({
       peaks={passPeaks}
       repeats={repeats}
       phase={phase}
-      fadeIn={clip.durationSec > 0 ? fades.fadeInSec / clip.durationSec : 0}
-      fadeOut={clip.durationSec > 0 ? fades.fadeOutSec / clip.durationSec : 0}
+      fadeIn={fadeInFrac}
+      fadeOut={fadeOutFrac}
       crossfade={crossfade}
       hits={hits}
       automation={automation}
@@ -325,7 +396,7 @@ export default memo(function TimelineClip({
       muted={clip.muted}
       reversed={clip.reversed}
       // The stroke's own level is how tall its wave stands.
-      gain={levelWaveScale(clip.gainDb)}
+      gain={waveGain}
       tags={tags}
       turns={passes}
       turn={passOn}

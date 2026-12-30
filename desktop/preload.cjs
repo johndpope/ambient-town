@@ -154,6 +154,24 @@ if (desktop) {
           },
         }
       : {}),
+    // The folders added under Pieces: `.ambient` session files listed under the folder they came from,
+    // kept from launch to launch, and read by key when opened.
+    ...(desktop.sessionFolders
+      ? {
+          sessionFolders: {
+            status: () => ipcRenderer.invoke('ambient-live:session-folders', 'status'),
+            add: () => ipcRenderer.invoke('ambient-live:session-folders', 'add'),
+            remove: (id) => ipcRenderer.invoke('ambient-live:session-folders', 'remove', id),
+            look: (id) => ipcRenderer.invoke('ambient-live:session-folders', 'look', id),
+            read: (key) => ipcRenderer.invoke('ambient-live:session-folders', 'read', key),
+            onChange: (listener) => {
+              const hear = (_event, status) => listener(status)
+              ipcRenderer.on('ambient-live:session-folders', hear)
+              return () => ipcRenderer.removeListener('ambient-live:session-folders', hear)
+            },
+          },
+        }
+      : {}),
     // A newer build of the app, where this copy looks for one: a packaged
     // app with a server to ask. Each of these answers with what this copy is
     // (`current`: its `version`, the first seven characters of its `commit`

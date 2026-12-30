@@ -85,6 +85,7 @@ import { PageWatch } from './page-watch.mjs'
 import { permits, restrictedPick } from './permissions.mjs'
 import { quitWhenDone } from './quit.mjs'
 import { SESSION_EXTENSION, SESSION_KIND, SessionFiles, sessionFileAmong } from './session-files.mjs'
+import { SessionFolders } from './session-folders.mjs'
 import { Updater, readBuild } from './updater.mjs'
 import { UsageMeter } from './usage.mjs'
 import { KEPT_OUT, WATCHED_ROUTE, WatchedFolder } from './watched-folder.mjs'
@@ -259,6 +260,7 @@ const desktop = {
   account: false,
   watchedFolder: true,
   localFolders: true,
+  sessionFolders: true,
   update: false,
   privacy: false,
 }
@@ -605,6 +607,48 @@ function localFoldersAnswer(action, id) {
   return Object.hasOwn(answers, action) ? answers[action]() : null
 }
 
+/** The folders added under Pieces: each stays listed from launch to launch until it is taken off the list. */
+const sessionFolders = new SessionFolders({
+  dir: app.getPath('userData'),
+  home: () => app.getPath('home'),
+  dialogs: {
+    pick: async (defaultPath) => {
+      const options = {
+        title: 'Add Pieces Folder',
+        message: 'Pick a folder of Ambient Town pieces (.ambient). Its files stay listed under Pieces until you take the folder off.',
+        buttonLabel: 'Add',
+        defaultPath,
+        properties: ['openDirectory'],
+      }
+      const window = frontWindow()
+      const { canceled, filePaths } = await (window
+        ? dialog.showOpenDialog(window, options)
+        : dialog.showOpenDialog(options))
+      return canceled || !filePaths[0] ? null : filePaths[0]
+    },
+  },
+  onChange: (status) => {
+    tellPages('ambient-live:session-folders', status)
+    void privacy?.look()
+  },
+})
+
+/** What the page asks of the folders added under Pieces: status, add, remove, look, and read by key. */
+function sessionFoldersAnswer(action, arg) {
+  const answers = {
+    status: () => sessionFolders.status(),
+    add: () => sessionFolders.add(),
+    remove: () => sessionFolders.remove(typeof arg === 'string' ? arg : ''),
+    look: () => sessionFolders.look(typeof arg === 'string' ? arg : undefined),
+    read: async () => {
+      const res = await sessionFolders.read(typeof arg === 'string' ? arg : '')
+      if (res && !res.error && res.path) sessionFiles.allow(res.path)
+      return res
+    },
+  }
+  return Object.hasOwn(answers, action) ? answers[action]() : null
+}
+
 /** The app was asked to reopen (`privacy.reopen`) and has not ended yet: it is started again as it quits. */
 let reopening = false
 
@@ -654,7 +698,7 @@ const privacy =
         },
         files: () => filesAllowed(app.getPath('home')),
         wantsFiles: () =>
-          [watchedFolder.status(), ...localFolders.status().folders].some((folder) => folder.error?.startsWith(KEPT_OUT) === true),
+          [watchedFolder.status(), ...localFolders.status().folders, ...sessionFolders.status().folders].some((folder) => folder.error?.startsWith(KEPT_OUT) === true),
         open: (address) => shell.openExternal(address),
         reopen: reopenApp,
         onChange: (status) => tellPages('ambient-live:privacy', status),
@@ -1218,6 +1262,10 @@ if (!app.requestSingleInstanceLock()) {
   ipcMain.handle('ambient-live:local-folders', (event, action, id) =>
     fromApp(event.senderFrame?.url) ? localFoldersAnswer(action, id) : null,
   )
+  // The folders added under Pieces: `.ambient` files listed and read by key; the places are the person's to pick.
+  ipcMain.handle('ambient-live:session-folders', (event, action, arg) =>
+    fromApp(event.senderFrame?.url) ? sessionFoldersAnswer(action, arg) : null,
+  )
   // A newer build of the app: how things stand, looking now, restarting into one that has come down,
   // the page it is downloaded from, and whether the app looks by itself. The page is told of every change.
   ipcMain.handle('ambient-live:update', (event, action, value) =>
@@ -1311,6 +1359,7 @@ if (!app.requestSingleInstanceLock()) {
     }
     watchedFolder.close()
     localFolders.close()
+    sessionFolders.close()
     updater?.close()
     if ((!pluginHost && !bridge && sessionFiles.writing === 0) || stopping) return
     // Let the host close its plug-ins, the bridge tell a waiting agent, and a session that is being
@@ -1344,6 +1393,7 @@ if (!app.requestSingleInstanceLock()) {
     // The folder picked on an earlier launch: reading it takes a moment the window does not wait for either.
     void watchedFolder.start()
     void localFolders.start()
+    void sessionFolders.start()
     // Started with a session file among its arguments, as Windows and Linux open one.
     const startedWith = sessionFileAmong(process.argv.slice(1))
     if (startedWith) handOver(startedWith)

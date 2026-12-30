@@ -729,6 +729,21 @@ export interface AgentPageState {
    * anywhere but in the desktop app on a Mac.
    */
   localFolders: { folders: readonly LocalFolderView[]; way: LocalFoldersWay; kept: boolean; tags?: TagsById }
+  /** Folders of `.ambient` session files added under Pieces, with their listed files. */
+  pieceFolders: {
+    folders: readonly {
+      id: string
+      name: string
+      path: string | null
+      error: string | null
+      more: number
+      asks: boolean
+      reading: boolean
+      files: readonly { key: string; name: string; displayName: string; path: string | null; size: number; modified: number }[]
+    }[]
+    way: LocalFoldersWay
+    kept: boolean
+  }
   /**
    * The folder the desktop app watches, whose audio files are among the local
    * sounds by themselves: which it is, what it lists and what stands in the
@@ -1007,6 +1022,12 @@ export interface AgentHost {
   copySharedSession(id: number): Promise<PieceCopy>
   /** Opens a session from the file at `path` (one saved or opened here before) or from one the person picks; null when they cancel. */
   openSessionFile(path?: string): Promise<SessionFile | null>
+  /** Removes an added `.ambient` piece folder from Pieces without touching disk files. */
+  removePieceFolder(id: string): Promise<void>
+  /** Refreshes all added `.ambient` piece folders, or the one matching `id`. */
+  lookAtPieceFolders(id?: string): Promise<void>
+  /** Opens a listed `.ambient` piece file by its key from `pieceFolders`. */
+  openPieceFile(key: string): Promise<SessionFile | null>
 
   // Transport ---------------------------------------------------------------------
   setTransport(next: TransportState): void

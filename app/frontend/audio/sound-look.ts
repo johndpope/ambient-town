@@ -20,11 +20,14 @@ import {
   type WaveformPeaks,
 } from '@kieranklaassen/live-mix'
 
+import { analyzeColorwave, type ColorwaveSignature } from './colorwave'
+
 /** What a list row and a stroke on the field show of a sound, without its audio. */
 export interface SoundLook {
   peaks: WaveformPeaks | null
   analysis: SoundAnalysis | null
   durationSec: number
+  colorwave?: ColorwaveSignature | null
 }
 
 /**
@@ -40,6 +43,7 @@ export function describeAudio(audio: PlanarAudio): SoundLook {
     peaks: computePeaks(audio.channels, frames, DEFAULT_PEAK_BUCKETS),
     analysis: analyzeSound(audio.channels, audio.sampleRate),
     durationSec: audio.sampleRate > 0 ? frames / audio.sampleRate : 0,
+    colorwave: analyzeColorwave(audio.channels, audio.sampleRate),
   }
 }
 
@@ -142,6 +146,11 @@ export function lookTransfers(look: SoundLook): ArrayBuffer[] {
   const buffers = new Set<ArrayBuffer>()
   for (const peaks of look.peaks ? [look.peaks.min, look.peaks.max] : []) {
     if (peaks.buffer instanceof ArrayBuffer && peaks.byteLength === peaks.buffer.byteLength) buffers.add(peaks.buffer)
+  }
+  if (look.colorwave) {
+    for (const part of [look.colorwave.dominant, look.colorwave.subordinate, look.colorwave.subRatio]) {
+      if (part.buffer instanceof ArrayBuffer && part.byteLength === part.buffer.byteLength) buffers.add(part.buffer)
+    }
   }
   return [...buffers]
 }

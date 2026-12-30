@@ -39,6 +39,7 @@ import {
   type TimeBase,
   type TimeSignature,
 } from '@/audio/tempo'
+import type { ColorwaveSignature } from '@/audio/colorwave'
 import type { LoopBrace } from '@/audio/loop-brace'
 
 import DepthRuler from './depth-ruler'
@@ -256,6 +257,7 @@ export interface SampleInfo {
   peaks: WaveformPeaks | null
   analysis: SoundAnalysis | null
   durationSec: number
+  colorwave?: ColorwaveSignature | null
 }
 
 /**
@@ -272,6 +274,16 @@ export function strokePeaks(
   sounding?: number,
 ): WaveformPeaks | null {
   const of = (sampleId: number): WaveformPeaks | null => sampleInfo.get(sampleId)?.peaks ?? null
+  return (sounding === undefined ? null : of(sounding)) ?? of(strokeAudioId(stroke)) ?? of(stroke.sampleId)
+}
+
+/** The FindSounds 6-band colour signature a stroke shows, using the same fallback order as `strokePeaks`. */
+export function strokeColorwave(
+  sampleInfo: ReadonlyMap<number, SampleInfo>,
+  stroke: Pick<SampleRegion, 'sampleId' | 'variant' | 'chords'>,
+  sounding?: number,
+): ColorwaveSignature | null {
+  const of = (sampleId: number): ColorwaveSignature | null => sampleInfo.get(sampleId)?.colorwave ?? null
   return (sounding === undefined ? null : of(sounding)) ?? of(strokeAudioId(stroke)) ?? of(stroke.sampleId)
 }
 
@@ -3470,6 +3482,7 @@ export default function Timeline({
                           fades={clipFades.get(region.id) ?? region}
                           crossfade={crossfaded.fadeIn.has(region.id) || crossfaded.fadeOut.has(region.id)}
                           peaks={strokePeaks(sampleInfo, region, shown?.audio)}
+                          colorwave={strokeColorwave(sampleInfo, region, shown?.audio)}
                           passes={shown?.count}
                           passOn={shown?.on}
                           nextPeaks={shown?.nextAudio == null ? null : (sampleInfo.get(shown.nextAudio)?.peaks ?? null)}

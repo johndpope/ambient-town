@@ -84,6 +84,9 @@ interface PlanDoc {
     scaleLock?: boolean
     instrument?: string
     master_gain?: number
+    depth?: number
+    reverb_mix?: number
+    reverb_decay?: number
     chords?: {
       degrees?: number[]
       feel?: number
@@ -224,6 +227,9 @@ async function exportOne(
   const root = Number.isInteger(sess.root) ? clamp(Number(sess.root), 0, 11) : 2
   arr.setKey({ root, scale })
 
+  const depth = clamp(Number(sess.depth ?? 0), 0, 1)
+  arr.setDepth(depth)
+
   const ch = sess.chords
   if (ch && Array.isArray(ch.degrees) && ch.degrees.length === 4) {
     arr.setChords(
@@ -266,6 +272,7 @@ async function exportOne(
   >()
   const files: CarriedSoundFile[] = []
   let nextId = -1
+  let nextColour = 0
   let missingSounds = 0
 
   const getOrRegisterSound = async (entry: { rel_path?: string; abs_path?: string }): Promise<number | null> => {
@@ -287,6 +294,7 @@ async function exportOne(
       sampleId: sid,
       name: res.relPath,
       durationSec: dur,
+      colour: (nextColour++ % 6) + 1,
       folder: path.basename(catalogRoot),
     })
     files.push({
@@ -359,11 +367,19 @@ async function exportOne(
     }
   }
 
-  // Ensure master plate reverb is warm (0.35 mix, 0.80 decay)
+  // Master plate reverb: default dry & bypassed (mix=0, bypass=true) so pre-finished
+  // Kontakt/UADx stems do not get double-reverbed. Opt in via session.reverb_mix > 0.
   const rev = masterReverbOf(arr.score)
   if (rev) {
-    ops.push({ type: 'device.setParam', device: rev.id, param: 'mix', value: 0.35 })
-    ops.push({ type: 'device.setParam', device: rev.id, param: 'decay', value: 0.8 })
+    const reverbMix = clamp(Number(sess.reverb_mix ?? 0), 0, 1)
+    ops.push({ type: 'device.setParam', device: rev.id, param: 'mix', value: reverbMix })
+    if (reverbMix > 0) {
+      const reverbDecay = clamp(Number(sess.reverb_decay ?? 0.8), 0, 0.99)
+      ops.push({ type: 'device.setParam', device: rev.id, param: 'decay', value: reverbDecay })
+      ops.push({ type: 'device.bypass', device: rev.id, bypass: false })
+    } else {
+      ops.push({ type: 'device.bypass', device: rev.id, bypass: true })
+    }
   }
 
   // Add Tape (Mastering deck, mix 0.28) in front of the limiter if not present

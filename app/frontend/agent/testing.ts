@@ -920,6 +920,7 @@ export function createTestHost(options: TestHostOptions = {}): TestHost {
     library: 'no-server',
     // A browser with no folder picker, and no folder added.
     localFolders: { folders: [], way: 'file-input', kept: false },
+    pieceFolders: { folders: [], way: 'file-input', kept: false },
     watchedFolder: null,
     // A browser tab: there is no app to update.
     appUpdate: null,
@@ -1972,6 +1973,21 @@ export function createTestHost(options: TestHostOptions = {}): TestHost {
       }
       savedMark = arrangement.editMark
       return { name: picked.name, path: picked.path, bytes: picked.bytes.length }
+    },
+    removePieceFolder: async (id) => {
+      log.push(`remove piece folder ${id}`)
+      page.pieceFolders = { ...page.pieceFolders, folders: page.pieceFolders.folders.filter((folder) => folder.id !== id) }
+    },
+    lookAtPieceFolders: async (id) => void log.push(id === undefined ? 'look at piece folders' : `look at piece folder ${id}`),
+    openPieceFile: async (key) => {
+      log.push(`open piece file ${key}`)
+      for (const folder of page.pieceFolders.folders) {
+        const hit = folder.files.find((file) => file.key === key)
+        if (hit) {
+          return { name: hit.displayName, path: hit.path, bytes: hit.size }
+        }
+      }
+      throw new Error('That piece is no longer listed. Refresh its folder and try again.')
     },
     setTransport: (next) => {
       // Stop comes back to where the playhead was put; stopped already, it goes to 0.

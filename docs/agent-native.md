@@ -15,7 +15,7 @@ steps are to come, so there is no total.
 
 <!-- summary:start -->
 
-521 things a person can do: 508 an agent can do too, through 257 tools, and 13 only a person can.
+523 things a person can do: 510 an agent can do too, through 259 tools, and 13 only a person can.
 
 <!-- summary:end -->
 
@@ -607,7 +607,7 @@ message.
 | Click or press a key once so the browser lets sound through | Anywhere on the page | Person only | A browser keeps a page silent until a person has used it. The engine is built and every tool works meanwhile; get_state and start_audio say when sound is held. |
 | Change the colour scheme | Settings, Look, Colour scheme | `set_theme` |  |
 | Change how the effects and instruments are drawn: studio (3D, photographed from above) or flat | Settings, Look, Effects and instruments | `set_plate_look` | Only the look: the stomp boxes keep every knob, screen and preset. The look picked is in get_state, view.plates; view.platesDrawn says flat where the browser has no WebGL to draw studio with. |
-| Switch the browser between samples, presets and chains, and between its tabs | Browser tabs; under Samples, the From choice (Factory, Made, Library, Local, Takes) | `set_layout` |  |
+| Switch the browser between samples, presets, chains, effects, visuals and pieces, and between its tabs | Browser tabs; under Samples, the From choice (Factory, Made, Library, Local, Takes) | `set_layout` |  |
 | Turn Play on click on and off: whether a click on a browser row also plays it | Browser, Play on click beside the search | `set_layout` | What a row sounds like is the agent's through audition_sound and audition_patch either way. |
 | Set the preview volume: how loud a browser row is heard | Browser, the fader at its foot | `set_layout` | previewVolumeDb; the level is in get_state. It turns what audition_sound and audition_patch play up and down too, never the piece. |
 | Resize the browser, the bottom bar and the docked agent pane | Pane dividers | `set_layout` |  |
@@ -632,7 +632,9 @@ message.
 | See the sessions saved to the account and open one | Header, Open; Mod+O; in the desktop app, File, Open from account | `list_saved_sessions`, `open_session` | Opening replaces what is on the field; the agent is told to ask first when there are unsaved changes. Signed in. |
 | Delete a saved session | Header, Open, × on a row, which asks first | `delete_saved_session` | Cannot be undone; the agent is told to ask first. |
 | Save the session to a file on disk, and as another file | Header, File, Save and Save As (a row of the Save panel with an account), and the session's name beside it; Mod+S and Mod+Shift+S; the File menu in the desktop app | `save_session_file` | The person picks the place in the system's dialog; the agent cannot. In the desktop app the session stays on its file; in a browser the file is a copy to keep. |
-| Open a session from a file | Header, File, Open and the recent files under it (a row of the Open panel with an account); Mod+O; the File menu and its Open Recent in the desktop app | `open_session_file` | Opening replaces what is on the field; the agent is told to ask first when there are unsaved changes. The agent can name only a file saved or opened there before. |
+| Open a session from a file | Header, File, Open and the recent files under it (a row of the Open panel with an account); Mod+O; the File menu and its Open Recent in the desktop app | `open_session_file` | Opening replaces what is on the field; the agent is told to ask first when there are unsaved changes. The agent can name only a file saved or opened there before, or a pieceKey from list_piece_folders. |
+| Browse, search, step through (Prev/Next), refresh, and open .ambient session files from added folders, recent files, and your account | Browser, Pieces | `list_piece_folders`, `open_session_file`, `set_layout` | list_piece_folders returns each file with a pieceKey that open_session_file accepts in both the desktop app and a browser. set_layout with browserMode "pieces" shows the tab. Adding a piece folder uses the system folder picker (the person's own press, under the Sounds folder-picker row). |
+| Remove a folder of .ambient pieces from Pieces, forgetting it | Browser, Pieces, × on a folder's head | `remove_piece_folder` | Only forgets the folder: no .ambient file is deleted on disk. |
 | Read which sounds of the opened session are silent here, and why | The panel that opens under File when the session does (under Open with an account); Why, beside the few words of it in the top bar | `get_state`, `open_session`, `open_session_file` | session.silentSounds in get_state has every one with its reason in one line, and either open answers with the same as note. |
 | Keep a session that is on a file in the account too, so one press saves both | Desktop app: File, Save to account; Save from then on | `save_session_file` | save_session_file with account. When the account cannot be reached the file is still written, and the account is given the save at the next chance. |
 | See whether the account has a newer save of the session than the one here, from another machine or a browser | By itself when the app starts, at sign-in and when its window comes forward; File, In your account | `sync_session` | At the start a newer save is opened by itself when nothing here would be lost; otherwise it is asked about. |
@@ -733,7 +735,7 @@ message.
 | Upload a sound to the library | Browser, Library, Upload | `save_sound_to_library` | The agent uploads any sound already in the app. Choosing a file from disk is the person's: the browser shows its file picker only to them. The library is the account's, so this needs the person signed in, on the website or in the desktop app. |
 | Delete a library sound | Library row, × | `delete_library_sound` | Cannot be undone; the agent is told to ask first. It goes from the library on the website and in the desktop app alike. |
 | See the same library on the website and in the desktop app, and whether a sound can be added to it here | Browser, Library: the list, and the line that says to sign in where nobody is | `list_sounds`, `get_state` | The library is kept in the account. get_state says under library.state whether it can be added to here (ready), nobody is signed in (signed-out) or the page has no server (no-server). The list is read again when the window comes back to the front; signing in is the person's. |
-| Add a folder or files from disk, and let the browser read a remembered folder again | Browser, Local, Add folder; Allow on the head of a folder that waits | Person only | The system shows its folder picker, and the browser its question, only to a person. The desktop app keeps a folder listed and watches it; a browser with a folder picker keeps it and may ask again on a later visit; any other lists it until the page closes. |
+| Add a folder or files from disk, and let the browser read a remembered folder again | Browser, Local, Add folder; Browser, Pieces, Add folder; Allow on the head of a folder that waits | Person only | The system shows its folder picker, and the browser its question, only to a person. The desktop app keeps a folder listed and watches it; a browser with a folder picker keeps it and may ask again on a later visit; any other lists it until the page closes. |
 | See the folders listed under Local as a tree, and read a folder again | Browser, Local: the head of each folder; the arrow on a head reads it again | `list_local_folders`, `list_sounds` | The voice memos folder is first in the desktop app, then the folders added. Which folders are folded is the person's view; a file is named by its path under its folder. |
 | See the colour tags given to a local file on the Mac, and show only the files of one colour | Browser, Local: the dots after a file's name; Show only, the colours under the choice | `list_sounds` | Desktop app on a Mac only: the app reads the tags the person gave a file in the Mac's own file window, and never gives, changes or takes off one. A local sound carries its tags, and list_sounds with tag narrows to a colour or a tag's name. Which colour chip is lit is the person's view. |
 | Remove a folder from the Local list, forgetting it | Browser, Local, the × on a folder's head | `remove_local_folder` | Only forgets the folder: no file is deleted. The voice memos folder stays. |
@@ -1219,6 +1221,8 @@ message.
 | `settle_newer_save` | Pick this or the newer save | cannot be undone |
 | `save_session_file` | Save the session to a file |  |
 | `open_session_file` | Open a session file | cannot be undone |
+| `list_piece_folders` | List added piece folders and .ambient files |  |
+| `remove_piece_folder` | Remove a folder from Pieces |  |
 | `set_account_name` | Change your name, as others see it |  |
 | `invite_person` | Invite someone; see or cancel invitations | cannot be undone |
 | `share_session` | Share a piece with someone, or end the share | cannot be undone |

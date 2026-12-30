@@ -5,7 +5,7 @@
 
 import type { Account, PieceCopy, PieceShare, SavedSummary, SessionLink, SharedSummary } from './saved-sessions'
 import type { SilentSound } from './session-audio-files'
-import type { RecentFile } from './session-files'
+import type { RecentFile, ReadFile } from './session-files'
 import type { ReadableValue } from './value-store'
 
 /** What the session controls are waiting on, so they can say so and hold their buttons. */
@@ -233,6 +233,11 @@ export interface SavedSessions {
    * before), or from one the person picks. Null when they cancel.
    */
   openFile: (path?: string) => Promise<SessionFile | null>
+  /**
+   * Opens a session from already-read `.ambient` file bytes (such as a piece
+   * picked in the Pieces browser). Shares the exact decode/swap/relink flow of `openFile`.
+   */
+  openFileBytes: (file: ReadFile) => Promise<SessionFile>
   /** The files saved or opened lately that are still there, latest first; none in a browser. */
   recentFiles: readonly RecentFile[]
   /** Clears the field, the instrument and the effects: an empty session, saved nowhere yet. Throws when it cannot right now. */

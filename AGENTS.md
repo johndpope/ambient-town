@@ -162,6 +162,30 @@ Read the doc named beside a group before changing its area.
   checked, and where" does in [desktop/README.md](desktop/README.md). Keep
   doing so, and change the sentence in the change that proves it.
 
+**Stem separation (`stem-fission` `v1-Large`)**
+
+- Going forward, use Meta [`facebookresearch/stem-fission`](https://github.com/facebookresearch/stem-fission)
+  (`v1-Large@high`, MIT) instead of plain `htdemucs` / Demucs whenever separating
+  audio stems for Ambient Town sessions or album kits.
+- Isolated venv: `/run/media/johndpope/1TB/song-harness-lab/venvs/stem-fission/bin/python`
+  (`torch 2.16.0+cu132`, CUDA sm_120); weights cached in
+  `/run/media/johndpope/1TB/song-harness-lab/models/stem-fission` (`v1-Large`,
+  ~3.9 GB).
+- Prefer `song_harness.stem_fission_local.separate_hybrid_6stem` (`stem_fission_6s`,
+  now `song-harness`'s `DEFAULT_SEPARATOR`: `v1-Large` for `vocals`/`drums`/`bass`/residual
+  + `BS-Roformer-SW` on the residual only for `piano`/`guitar` with exact algebraic
+  conservation) when 6-stem packs are needed, or `stem_fission_local.separate` for
+  4-stem splits. On `song-harness`'s 6-case benchmark (`seed=7`, RTX 5090),
+  `stem_fission_6s` beat `BS-Roformer-SW` (`0.3920` vs `0.3900`, `5/6` wins;
+  mean SI-SDR **`-0.06` vs `-5.04 dB`**, `+4.97 dB`) and `htdemucs` (`0.2825`, `-11.55 dB`).
+
+**Reporting style**
+
+- Highlight positive results, verified wins, and passing gates with clear
+  emojis: `✅` passed/verified, `📈` metric lift, `🎯` target/recovery hit,
+  `🏆` new best/selected winner, `🚀` breakthrough/launched. Keep
+  failures/regressions plain and factual.
+
 ## Contributing from outside
 
 Before starting work here, read `welcome` in compound.yaml
